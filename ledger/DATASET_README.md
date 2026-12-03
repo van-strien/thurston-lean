@@ -14,7 +14,7 @@ configs:
 
 # Thurston Lean 4 Proof Mirror & DAG Ledger
 
-Companion Lean 4 formalizations and structured proof-DAG / citation-audit tables (`data/nodes.jsonl`, `data/citations.jsonl`, `ledger/audit_overlay_v22.json`) by Daniel van Strien for S. van Strien, *Entire, meromorphic and rational Thurston maps: existence and uniqueness of realizations* (version 22, 3 December 2026).
+Companion Lean 4 formalizations and structured proof-DAG / citation-audit tables (`data/nodes.jsonl`, `data/citations.jsonl`, `ledger/audit_overlay_v22.json`) by Daniel van Strien for S. van Strien, [*Entire, meromorphic and rational Thurston maps: existence and uniqueness of realizations*](https://hexagonmath.org/2612.00333v1) (`hexagon:2612.00333v1`, version 22, 3 December 2026).
 
 This repository is synced from `van-strien/thurston-lean` (`main`) via GitHub Actions + Hugging Face Trusted Publishers (OIDC) and backs the companion interactive Space (`van-strien/thurston-proof-map`).
 

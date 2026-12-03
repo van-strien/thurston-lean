@@ -1,5 +1,7 @@
 # thurston-lean
 
+> **Paper:** S. van Strien, *Entire, meromorphic and rational Thurston maps: existence and uniqueness of realizations* — [hexagon:2612.00333v1](https://hexagonmath.org/2612.00333v1)
+>
 > **Interactive Proof Verification Map:** [huggingface.co/spaces/van-strien/thurston-proof-map](https://huggingface.co/spaces/van-strien/thurston-proof-map) — start here to browse all 58 results, trace the full dependency graph, inspect Lean 4 coverage alongside AI referee notes, and check all 54 references.
 >
 > **Companion Lean 4 & Ledger Mirror:** [huggingface.co/datasets/van-strien/thurston-lean](https://huggingface.co/datasets/van-strien/thurston-lean)

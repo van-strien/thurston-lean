@@ -1,7 +1,7 @@
 {
   "meta": {
     "visibility": "public",
-    "arxiv_url": "",
+    "arxiv_url": "https://hexagonmath.org/2612.00333v1",
     "lean_repo_url": "https://huggingface.co/datasets/van-strien/thurston-lean/blob/main",
     "paper_version": "v22 (3 December 2026)",
     "note": "Full multi-model audit across all 58 results of v22 (all 22 referee items from v21 resolved), combined with pure-Mathlib Lean 4 proofs and explicit-interface Lean 4 proofs."
