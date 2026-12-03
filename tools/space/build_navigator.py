@@ -286,6 +286,11 @@ def build_merged_payload(dag: dict[str, Any], overlay: dict[str, Any]) -> dict[s
     """Merge v22_dag.json and audit_overlay_v22.json into a clean navigator payload."""
     meta = overlay.get("meta", {})
     lean_repo_url = meta.get("lean_repo_url", "").rstrip("/")
+    lean_browse_url = (
+        f"{lean_repo_url.replace('/blob/', '/tree/', 1)}/Thurston"
+        if "/blob/" in lean_repo_url
+        else lean_repo_url
+    )
     lean_cov = overlay.get("lean_coverage", {})
     audits = overlay.get("audits", {})
     raw_cite_grades = overlay.get("citation_grades", {})
@@ -504,7 +509,7 @@ def build_merged_payload(dag: dict[str, Any], overlay: dict[str, Any]) -> dict[s
             "source_file": Path(dag.get("source", "")).name or "thurston-v22-final.tex",
             "visibility": meta.get("visibility", "private"),
             "arxiv_url": meta.get("arxiv_url", "").strip(),
-            "lean_repo_url": lean_repo_url,
+            "lean_repo_url": lean_browse_url,
             "overlay_note": meta.get("note", ""),
         },
         "stats": {
@@ -584,7 +589,18 @@ def write_space_readme(payload: dict[str, Any], out_dir: Path) -> None:
         )
         mirror_adj = "private mirror"
     else:
-        arxiv_link = f" ([arXiv]({p['arxiv_url']}))" if p.get("arxiv_url") else ""
+        paper_url = p.get("arxiv_url", "")
+        if paper_url:
+            paper_label = (
+                "Hexagon"
+                if "hexagonmath.org" in paper_url
+                else "arXiv"
+                if "arxiv.org" in paper_url
+                else "paper"
+            )
+            arxiv_link = f" ([{paper_label}]({paper_url}))"
+        else:
+            arxiv_link = ""
         banner = f"Interactive verification map accompanying the paper{arxiv_link}."
         mirror_adj = "companion Lean 4"
     readme = f"""---
