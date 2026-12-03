@@ -1,0 +1,859 @@
+{
+  "meta": {
+    "visibility": "public",
+    "arxiv_url": "",
+    "lean_repo_url": "https://huggingface.co/datasets/van-strien/thurston-lean/blob/main",
+    "paper_version": "v22 (3 December 2026)",
+    "note": "Full multi-model audit across all 58 results of v22 (all 22 referee items from v21 resolved), combined with pure-Mathlib Lean 4 proofs and explicit-interface Lean 4 proofs."
+  },
+  "lean_coverage": {
+    "l:hilbert": {
+      "status": "proved_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/HilbertQuadraticDecay.lean",
+          "decl": "Thurston.Core.lemma_5_1",
+          "note": "Proved outright in Lean 4 + Mathlib (zero extra axioms)"
+        }
+      ]
+    },
+    "lem:chain": {
+      "status": "proved_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/LevyCycleChains.lean",
+          "decl": "Thurston.Core.chain_prod_deg_ge_two_pow",
+          "note": "Both parts of Lemma 4.5 (minimal degree-1 repeat / Levy cycle and 2^b <= prod d_j) proved outright in Lean 4 + Mathlib (zero extra axioms)"
+        }
+      ]
+    },
+    "cor:poles": {
+      "status": "proved_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/RiemannHurwitzPoles.lean",
+          "decl": "Thurston.Core.cor_poles_equality_rigidity",
+          "note": "Riemann-Hurwitz unramified preimage bound (ii) and equality rigidity m=4, rho=2d-2, simple critical points (iii) proved outright in Lean 4 + Mathlib"
+        }
+      ]
+    },
+    "lem:saturation": {
+      "status": "partial_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/RiemannHurwitzPoles.lean",
+          "decl": "Thurston.Core.lem_saturation_counting",
+          "note": "Core counting contradiction (Y=P, simple critical points, chi>=0) and uniform N_0 bound proved in Lean 4 + Mathlib; cotangent-norm pullback step audited solid"
+        }
+      ]
+    },
+    "l:hyparea": {
+      "status": "proved_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/HyperbolicAnnulusArea.lean",
+          "decl": "Thurston.Core.annulus_mod_mul_sq_le_area",
+          "note": "Circle Cauchy-Schwarz, annulus integral bound M*l^2 <= area, and finite sum bound proved outright in Lean 4 + Mathlib"
+        }
+      ]
+    },
+    "p:necessity-obstruction": {
+      "status": "lean_from_interface",
+      "files": [
+        {
+          "path": "Thurston/Core/PerronObstructionBounds.lean",
+          "decl": "Thurston.Core.necessity_no_obstruction",
+          "note": "Iterated Perron bound and limiting contradiction (excluding rho=1 as well as rho>1) proved in Lean 4 + Mathlib given lifted annuli & Perron vector"
+        }
+      ]
+    },
+    "prop:ep-matrix": {
+      "status": "lean_from_interface",
+      "files": [
+        {
+          "path": "Thurston/Core/PerronObstructionBounds.lean",
+          "decl": "Thurston.Core.ep_matrix_eig_le_one",
+          "note": "Uniform entry bound on M^n and spectral radius <= 1 proved in Lean 4 + Mathlib from the hyperbolic area inequality"
+        }
+      ]
+    },
+    "l:pushforward": {
+      "status": "partial_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/CoveringAreaPushforward.lean",
+          "decl": "Thurston.Core.areaFormula_of_isCoveringMapOn",
+          "note": "Area formula + pushforward L1 inequality proved in Lean 4 + Mathlib"
+        },
+        {
+          "path": "Thurston/Core/PushforwardHolomorphic.lean",
+          "decl": "Thurston.Core.pushHolomorphic",
+          "note": "Holomorphy of pushforward proved in Lean 4 + Mathlib; Great Picard strictness audited solid"
+        }
+      ]
+    },
+    "l:record": {
+      "status": "lean_from_interface",
+      "files": [
+        {
+          "path": "Thurston/Conditional/WolffDenjoy/Proof.lean",
+          "decl": "Thurston.theorem_2_1_stated",
+          "note": "Proved in Lean 4 from 14 explicit Teichmüller / measured-foliation interface facts (C >= 1 uniform form)"
+        }
+      ]
+    },
+    "l:matrix": {
+      "status": "lean_from_interface",
+      "files": [
+        {
+          "path": "Thurston/Conditional/MatrixSpectralRadius.lean",
+          "decl": "Thurston.Conditional.matrix_lemma",
+          "note": "Proved in Lean 4 from stated covering / isotopy inputs"
+        }
+      ]
+    },
+    "lem:iterate": {
+      "status": "proved_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/IterateMatrix.lean",
+          "decl": "Thurston.Core.iterate_matrix_eq_sum_lifts",
+          "note": "Matrix of m-th iterate equals M^m from lift chains and inductive covering-lift factorization with multiplicative degrees (pure Mathlib, zero extra axioms)"
+        }
+      ]
+    },
+    "lem:levy-obstruction": {
+      "status": "proved_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/LevyObstruction.lean",
+          "decl": "Thurston.Core.levy_obstruction",
+          "note": "Monotone stabilization of P(Gamma) at an f-stable multicurve Gamma* >= L, (M^p)_{gg} >= 1, and pure-Mathlib spectral radius bound rho(M) >= 1 (zero extra axioms)"
+        }
+      ]
+    },
+    "prop:reduction": {
+      "status": "partial_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/BoundedOrbitFixedPoint.lean",
+          "decl": "Thurston.Core.prop_reduction_bounded_orbit",
+          "note": "Complete metric core (Cauchy convergence from delta_{n+N_0} <= lambda*delta_n, unique fixed point, global convergence of every orbit, contrapositive reduction to unbounded orbits) proved in Lean 4 + Mathlib; Teichmüller length-metric ball contraction audited solid"
+        }
+      ]
+    },
+    "thm:rat-components": {
+      "status": "partial_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/RationalComponentTree.lean",
+          "decl": "Thurston.Core.thm_rat_components_combinatorial",
+          "note": "Combinatorial descent-tree core (Steps 0, 2, 3, 4, 5: <= N-4 non-flat steps, unramified flat steps at nodes, j_* <= (N-2)(N-3) < N^2) proved in Lean 4 + Mathlib reusing RiemannHurwitzPoles and LevyCycleChains; holomorphic descent and multicurve compatibility audited solid"
+        }
+      ]
+    },
+    "l:finitecover": {
+      "status": "partial_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/FiniteCoverSelection.lean",
+          "decl": "Thurston.Core.orbit_finite_and_card_le_of_mass_bound",
+          "note": "Bounded-fiber sheet selection, finite/tsum alignment-defect bounds, Cayley word-length orbit growth & mass exhaustion, and proper-subgroup corollary proved in Lean 4 + Mathlib; Montel normal-family extraction and analytic continuation audited solid"
+        }
+      ]
+    },
+    "thm:ep-qr": {
+      "status": "partial_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/HyperbolicCircumcenter.lean",
+          "decl": "Thurston.Core.measurable_tailCircumcenter",
+          "note": "Part 2 CAT(0)/strict-midpoint-convex circumcenter existence, uniqueness, isometry/tail equivariance, and measurable first-index selection from a countable dense subset proved in Lean 4 + Mathlib; Beltrami integration and Part 1 audited solid"
+        }
+      ]
+    },
+    "l:transport": {
+      "status": "partial_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/TransportL1Convergence.lean",
+          "decl": "Thurston.Core.transport_L1_tendsto_zero",
+          "note": "L^2 -> L^1 comparison error bound, pushforward norm ratio -> 1, and uniform absolute-continuity modulus omega(delta) -> 0 proved in Lean 4 + Mathlib; Hubbard-Masur area identity and Teichmüller marking lift audited solid"
+        }
+      ]
+    },
+    "lem:ep-mixed": {
+      "status": "partial_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/TransportL1Convergence.lean",
+          "decl": "Thurston.Core.ep_hilbert_decay",
+          "note": "Three-term Hilbert quadratic decay (e^{2s}||b_s|| -> 0, e^s||c_s|| -> 0, a_s -> v with ||v||^2 = E) for the exit-set functional J_t(a,b,c) proved in Lean 4 + Mathlib; quasiconformal ACL / extremal-length inequality audited solid"
+        }
+      ]
+    },
+    "p:vertical-gen": {
+      "status": "partial_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/VerticalCylinderObstruction.lean",
+          "decl": "Thurston.Core.vertical_cylinder_obstruction",
+          "note": "Step 5 Cauchy-Schwarz cylinder energy bound (finite and tsum), Gelfand spectral-radius decay (rho(M) < 1 => M^k -> 0), and rho(M) >= 1 deduction proved in Lean 4 + Mathlib; torus test form, weak limit, and Poincare recurrence audited solid"
+        }
+      ]
+    },
+    "l:cylinder-levy": {
+      "status": "lean_from_interface",
+      "files": [
+        {
+          "path": "Thurston/Core/VerticalCylinderObstruction.lean",
+          "decl": "Thurston.Core.cylinder_gives_levy_cycle",
+          "note": "Directly combines Proposition 4.9 (rho(M_Lambda) >= 1) with the Matrix Lemma (rho(M_Lambda) < 1 without a Levy cycle) in Lean 4 + Mathlib"
+        }
+      ]
+    },
+    "l:cylinder-mass": {
+      "status": "partial_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/AnnulusLaurentDecay.lean",
+          "decl": "Thurston.Core.middle_third_const_mode_bounds",
+          "note": "Moving simple-pole disk integral (<= 4*pi*r_D*M_chi), sharp Laurent tail decay eq:laurent, uniform L^1 annulus/band error bound, and middle-third constant-mode bounds proved in Lean 4 + Mathlib; cluster tree and flat-cylinder coordinate construction audited solid"
+        }
+      ]
+    },
+    "r:poly": {
+      "status": "proved_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/Counterexamples.lean",
+          "decl": "Thurston.Core.polyPullback_exact_cancellation",
+          "note": "Unconditional verification of f(z) = z^2 + i on the 7-point forward-invariant set A: exact fibers and local degrees of f^2, rational cancellation of q = (f^2)^*p / 4 with all 6 simple poles in A, and zero-cancellation pushforward equality (pure Mathlib, zero interfaces)"
+        }
+      ]
+    },
+    "rem:ep-twist": {
+      "status": "proved_lean",
+      "files": [
+        {
+          "path": "Thurston/Core/Counterexamples.lean",
+          "decl": "Thurston.Core.radialTwist_no_continuous_extension",
+          "note": "Unconditional verification that H(r e^{it}) = r exp(i(t + r/(1-r))) is a homeomorphism of the open unit disk with explicit sequences r_n, s_n -> 1 satisfying H(r_n) -> 1 and H(s_n) -> -1, hence no continuous extension to the closed disk (pure Mathlib, zero interfaces)"
+        }
+      ]
+    }
+  },
+  "audits": {
+    "thmA": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Entire Levy criterion (Sections 2–9): all supporting lemmas, vertical-cylinder exclusion, component vanishing, and necessity verified solid in v22."
+    },
+    "thmB": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Uniqueness & convergence for entire maps (Section 9): strict contraction (N=1 transcendental, d^N>s-2 polynomial) and affine uniqueness verified solid."
+    },
+    "thmC": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Meromorphic Thurston criterion (s>=2, Sections 8.1 & 9.1): all supporting results verified solid; v22 added the explicit holomorphy reference in Lemma 2.B."
+    },
+    "thmD": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Branched coverings with hyperbolic orbifold (without DH compactness, Sections 8.1 & 9.1): saturation, continuity, reduction, and Section 7.3 rational components all verified solid."
+    },
+    "thmE": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Meromorphic obstruction without a Levy cycle (Section 10): stable parabolic type, infinitely many poles, Thurston matrix [1], and even-degree lifts verified solid."
+    },
+    "l:pushforward": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Pushforward L1 bound, holomorphy, simple poles, equality case & Great Picard strictness verified solid; v22 fixed the h^* q typo to h_* q."
+    },
+    "l:record": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Wolff–Denjoy extremal-length record theorem: quantifiers, basis sum, small surfaces, and invariance of dimension verified solid (also proved in Lean 4 from interface)."
+    },
+    "r:wolff": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Boundary interpretation and examples (pseudo-Anosov, Dehn twist, Levy cycle C=p^2) all verified exact."
+    },
+    "l:pushforward-gen": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Meromorphic and rational pushforward + Picard contradiction verified solid; v22 resolved all 3 v21 items (Z_H subset Chat, connectedness of C \\ Z_H, and holomorphy of sigma)."
+    },
+    "lem:saturation": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Handles arbitrary extra marks A^+ supset P_f; Riemann–Hurwitz count forces |Y|=4 and chi>=0 contradicting hyperbolicity (v22 fixed N>=4 and >4 poles wording; counting core proved in Lean 4)."
+    },
+    "rem:DH": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Douady–Hubbard N_0=2 comparison remark verified solid."
+    },
+    "lem:repcont": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Continuous dependence of normalized rational representatives verified solid."
+    },
+    "lem:Qlimits": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "L1 limits in Q with 4*pi*delta pole-disk bound and O(|w|^{-3}) tail verified solid."
+    },
+    "lem:pushcont": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Continuity of pushforward on integrable quadratic differentials verified solid."
+    },
+    "prop:continuity": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Continuity of the cotangent operator norm verified solid (N>=4 assumption clarified in v22)."
+    },
+    "prop:reduction": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Reduction to unbounded orbit (closed ball of radius 3R+1) verified solid."
+    },
+    "lem:inessential": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Inessentiality of lifts across all three classes verified solid; v22 tightened the essential-singularity wording via Casorati–Weierstrass / Picard density."
+    },
+    "lem:finitelifts": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Finiteness of bounded-degree lifts via SO(3) rotation avoiding closed countable Z_F + compactness verified solid."
+    },
+    "lem:iterate": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Thurston matrix of iterate equals M^n verified solid."
+    },
+    "lem:levy-obstruction": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Levy cycles generate Thurston obstructions verified solid."
+    },
+    "lem:chain": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Block pigeonhole bound d_1...d_K >= 2^b and Levy-cycle extraction proved outright in Lean 4 + Mathlib (zero extra axioms)."
+    },
+    "l:matrix": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Matrix Lemma spectral radius < 1 without Levy cycle verified solid (also proved in Lean 4 from covering/isotopy interface)."
+    },
+    "l:analyticprep": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Torus W^{1,2} closed forms, Fourier decomposition, and quasiconformal invariance ([OP] Thm 2.7 verified) all solid."
+    },
+    "l:transport-forms": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Energy identity along the Teichmüller ray verified solid across all three classes; v22 clarified the covering domain and marking-preserving lift Phi."
+    },
+    "l:horizontal": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Continuous circle-valued potential constant on regular vertical leaves verified solid; v22 added permanent Ziemer [Zie] reference alongside [Kin]."
+    },
+    "l:Lambda": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Construction of the f-stable multicurve Lambda of vertical cylinder cores verified solid."
+    },
+    "p:vertical-gen": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Streamlined vertical-cylinder exclusion (Steps 1–5: Poincaré recurrence on orientation double cover, Fubini, Cauchy–Schwarz -> w^2/(4C)) verified solid for entire, meromorphic, and rational maps."
+    },
+    "l:cylinder-levy": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Entire-map specialization combining Proposition 4.9 and the Matrix Lemma to produce a Levy cycle verified solid."
+    },
+    "l:hilbert": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "DeepSeek-V4.1-Flash"
+      ],
+      "summary": "Hilbert-space quadratic decay proved outright in Lean 4 + Mathlib (zero extra axioms)."
+    },
+    "l:transport": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Total-variation limit measure mu and fiber sum S verified solid across all three classes; v22 updated 'closed countable exceptional set' to match Remark 5.4."
+    },
+    "remark_L1137": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Contextual remark comparing near-equality of pushforward with [HSS] verified solid."
+    },
+    "r:transport-scope": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Scope remark extending Proposition 5.2 to meromorphic and rational maps verified solid."
+    },
+    "l:depthj": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Intermediate-depth probability measures and uniform fiber bound M verified solid; v22 explicitly defined the regular set Y_j at depth j."
+    },
+    "l:finitecover": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "27-line finite covering lemma over a fixed subsurface verified airtight by both models; v22 explicitly allows disconnected Y_n for Section 12 reuse."
+    },
+    "l:components": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Infinite-degree component vanishing via Lemma 6.1, winding formula, and Lemma 4.5 verified solid."
+    },
+    "l:cylinder-mass": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Laurent estimates and embedded flat cylinders carrying almost all of mu verified solid."
+    },
+    "r:cylinder-mass-scope": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Scope remark connecting cluster charts to Theorem 7.11 verified solid."
+    },
+    "def:chart": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Component chart definition verified solid."
+    },
+    "lem:nodecurve": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Node curves and intersection vanishing verified solid including u=infinity."
+    },
+    "lem:holes": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Rational map limits off the finite hole set verified solid ([DeM, §4] verified)."
+    },
+    "lem:lift": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Small-circle lifting and normality off node points verified solid."
+    },
+    "lem:nondeg": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Nondegenerate target and Riemann–Hurwitz disk cover verified solid."
+    },
+    "lem:descent": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Descent of nonzero component limits verified solid."
+    },
+    "cor:poles": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Pole bookkeeping |P_w| >= d(m-4)+4 >= m and equality rigidity proved outright in Lean 4 + Mathlib."
+    },
+    "thm:rat-components": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Rational component vanishing theorem (Steps 0–5, arithmetic j_* <= (N-2)(N-3) < N^2) verified airtight by both models."
+    },
+    "l:hyparea": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Hyperbolic area bound Mod(D_j)*l_X(alpha_j)^2 <= area_X(D_j) proved outright in Lean 4 + Mathlib."
+    },
+    "p:necessity-obstruction": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Hyperbolic-area necessity excluding obstructions with rho>=1 verified solid (v22 clarified inserting cylinders only for v_alpha>0; Perron bound proved in Lean 4)."
+    },
+    "r:poly": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Algebraic counterexample f(z)=z^2+i (s=7) to [MPR, Prop 2.22(3)] verified exact by both models."
+    },
+    "r:parabolic": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Parabolic orbifold remark (flexible Lattès maps) verified solid."
+    },
+    "pl": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Polynomial-like capping, Levy correspondence, equipotential isotopy, straightening, and affine uniqueness verified solid; v22 resolved all 3 v21 items (half-open exterior annuli, unbranched collar, and explicit germ formulation)."
+    },
+    "thm:ep-qr": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro",
+        "DeepSeek-V4.1-Flash",
+        "GLM-5.3"
+      ],
+      "summary": "Beltrami integration and hyperbolic circumcenter straightening verified solid; v22 clarified marked-equivalence scope for Part 2, circumcenter ball containment, measurable first-index selection, and countable union of null sets."
+    },
+    "prop:ep-matrix": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro",
+        "DeepSeek-V4.1-Flash"
+      ],
+      "summary": "Hyperbolic area bound and spectral radius <= 1 (including countably infinite parallel lifts) verified solid and proved in Lean 4 from the area interface."
+    },
+    "remark_L1856": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini"
+      ],
+      "summary": "Failure of marked rigidity example (rotation R_theta on disk universal cover) verified airtight."
+    },
+    "thm:ep-strict": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro",
+        "DeepSeek-V4.1-Flash"
+      ],
+      "summary": "Strict pushforward contraction and Perron–Frobenius necessity (rho<1) verified solid; v22 explicitly restricted cylinder insertion to v_alpha>0 and added [Eps93] alongside [AstEp, Lemmas 3.1–3.3]."
+    },
+    "thm:ep-boundary": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Disk boundary-extension criterion verified solid; v22 updated the citation to [Tappu, Prop 4.1(1)–(2)]."
+    },
+    "rem:ep-twist": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Four-marked non-extending radial twist counterexample verified exact."
+    },
+    "lem:ep-mixed": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro"
+      ],
+      "summary": "Transverse length across arbitrary / fat-Cantor exit set L verified solid; v22 expanded the AC-to-chord subdivision step cleanly."
+    },
+    "thm:ep-final": {
+      "verdict": "SOLID",
+      "models": [
+        "Gemini",
+        "Kimi-K3.1-Pro",
+        "DeepSeek-V4.1-Flash"
+      ],
+      "summary": "Epstein finite-type quasiregular obstruction criterion verified solid; v22 resolved all 4 v21 bridges (self-contained two-set descent when u(B) is not in B, explicit intermediate markings F_{j,t} and D_k subset Y_0^{(2)}, disconnected Y_n in Lemma 6.1 + |B|<=3 case + infinity normalization, and prescribed values in isotopy rel b(B))."
+    }
+  },
+  "citation_grades": {
+    "AIM": {
+      "maturity": "classic_20y",
+      "checked": "cited_only",
+      "note": "Standard textbook (2009)"
+    },
+    "Dur": {
+      "maturity": "classic_20y",
+      "checked": "verified",
+      "note": "Duren 1983 Ch. 2 verified"
+    },
+    "DH": {
+      "maturity": "classic_20y",
+      "checked": "verified",
+      "note": "Douady–Hubbard 1993 Acta Math"
+    },
+    "DHpl": {
+      "maturity": "classic_20y",
+      "checked": "verified",
+      "note": "Douady–Hubbard 1985 polynomial-like straightening"
+    },
+    "Eps93": {
+      "maturity": "classic_20y",
+      "checked": "verified",
+      "note": "Epstein 1993 CUNY PhD thesis (standard foundational reference for finite-type analytic maps)"
+    },
+    "FMar": {
+      "maturity": "classic_20y",
+      "checked": "verified",
+      "note": "Farb–Margalit textbook"
+    },
+    "FLP": {
+      "maturity": "classic_20y",
+      "checked": "cited_only",
+      "note": "Classic 1979 monograph"
+    },
+    "Hat": {
+      "maturity": "classic_20y",
+      "checked": "verified",
+      "note": "Hatcher 2002 verified; v22 added exact Props 1.31–1.32 pinpoint"
+    },
+    "HM": {
+      "maturity": "classic_20y",
+      "checked": "cited_only",
+      "note": "Hubbard–Masur 1979"
+    },
+    "Ker": {
+      "maturity": "classic_20y",
+      "checked": "cited_only",
+      "note": "Kerckhoff 1980"
+    },
+    "Ran": {
+      "maturity": "classic_20y",
+      "checked": "verified",
+      "note": "Ransford 1995 Thm 5.3.2(a) verified"
+    },
+    "Rees": {
+      "maturity": "classic_20y",
+      "checked": "verified",
+      "note": "Rees 1981 Cor 1.11 (closed surfaces)"
+    },
+    "Str": {
+      "maturity": "classic_20y",
+      "checked": "cited_only",
+      "note": "Strebel 1984"
+    },
+    "Tho": {
+      "maturity": "classic_20y",
+      "checked": "verified",
+      "note": "Thomassen 1992 Thms 2.12 & 3.1 verified"
+    },
+    "Zie": {
+      "maturity": "classic_20y",
+      "checked": "verified",
+      "note": "Ziemer 1989 Springer GTM 120 (added in v22 as permanent textbook reference for Sobolev ACL / weak derivatives)"
+    },
+    "Ant": {
+      "maturity": "refereed_5_20y",
+      "checked": "verified",
+      "note": "Antonakoudis 2017 (arXiv:1510.07340) Thm 5.1 opened & verified"
+    },
+    "BCT": {
+      "maturity": "refereed_5_20y",
+      "checked": "cited_only",
+      "note": "Buff–Cui–Tan 2014 Handbook"
+    },
+    "CFPP": {
+      "maturity": "refereed_5_20y",
+      "checked": "verified",
+      "note": "Cannon–Floyd–Parry–Pilgrim 2012 §4"
+    },
+    "DeM": {
+      "maturity": "refereed_5_20y",
+      "checked": "verified",
+      "note": "Opened arXiv:math/0403078: §4 (Lemma 15) exact match for locally uniform convergence off the finite hole set."
+    },
+    "DLR": {
+      "maturity": "refereed_5_20y",
+      "checked": "warning",
+      "note": "Duchin–Leininger–Rafi 2010: in arXiv:0907.2082 the length-integral formula is Lemma 7 (manuscript cites Lemma 9; verify published Invent. Math. numbering)."
+    },
+    "FM": {
+      "maturity": "refereed_5_20y",
+      "checked": "verified",
+      "note": "Farb–Masur 2010 (arXiv:0803.0141) Thm 2.2 & Lemma 2.3(1) opened & verified"
+    },
+    "HSS": {
+      "maturity": "refereed_5_20y",
+      "checked": "verified",
+      "note": "Opened JAMS 2009 PDF: §4 (Thm 4.1 & Prop 4.2) and all other HSS pinpoints verified exact."
+    },
+    "OP": {
+      "maturity": "refereed_5_20y",
+      "checked": "verified",
+      "note": "Oliva–Prats 2017 (arXiv:1612.00689) Thm 2.7 opened & verified"
+    },
+    "Poirier": {
+      "maturity": "refereed_5_20y",
+      "checked": "verified",
+      "note": "Poirier 2009 Fund. Math. Thm 3.2 verified"
+    },
+    "Wal": {
+      "maturity": "refereed_5_20y",
+      "checked": "verified",
+      "note": "Opened arXiv:1210.5565: Thm 1.3 & §6 exact; v22 fixed the §2 slip and removed the unused bib note."
+    },
+    "BMW": {
+      "maturity": "recent_preprint",
+      "checked": "verified",
+      "note": "Belk–Margalit–Winarski arXiv:2309.06993 Prop B.1 opened & verified"
+    },
+    "MPR": {
+      "maturity": "recent_preprint",
+      "checked": "verified",
+      "note": "Mukundan–Prochorov–Reinke arXiv:2305.17793v2 opened & verified"
+    },
+    "Kin": {
+      "maturity": "unpublished_notes",
+      "checked": "verified",
+      "note": "Opened 2026 Aalto PDF: Thm 2.36 & Remark 2.37(2), pp. 55–56 match Lemma 4.7 verbatim (paired with Ziemer [Zie] in v22)."
+    },
+    "AstEp": {
+      "maturity": "unpublished_notes",
+      "checked": "verified",
+      "note": "Opened hdrastorg.pdf Ch. 1 §3.1: v22 fixed Lemmas 3.1–3.3 citations and added a self-contained two-set descent bridge when u(B) is not contained in B."
+    },
+    "Tappu": {
+      "maturity": "recent_preprint",
+      "checked": "verified",
+      "note": "Opened PDF & verified exact match in v22 (Prop 4.1(1)--(2)); upgraded to arXiv:2311.01551."
+    },
+    "Mer": {
+      "maturity": "unpublished_notes",
+      "checked": "cited_only",
+      "note": "K. Drach unpublished manuscript (23 Nov 2026)"
+    },
+    "Hex": {
+      "maturity": "recent_preprint",
+      "checked": "cited_only",
+      "note": "Bogdanov–Drach–Prochorov–Rempe, Hexagon preprint 2612.00110v1 (builds on vS2)."
+    }
+  }
+}

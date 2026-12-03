@@ -1,0 +1,115 @@
+name: Sync to Hugging Face Hub
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: sync-hub-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync-dataset:
+    name: Sync Lean + Ledger Dataset (OIDC)
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install hf CLI
+        run: |
+          curl -LsSf https://hf.co/cli/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build fresh tabular exports and stage dataset mirror
+        run: |
+          python3 tools/space/build_navigator.py \
+            --dag ledger/v22_dag.json \
+            --overlay ledger/audit_overlay_v22.json \
+            --template tools/space/template.html \
+            --out-dir _site/space
+          mkdir -p _site/dataset/data _site/dataset/ledger
+          cp -R Thurston _site/dataset/Thurston
+          cp Thurston.lean lakefile.toml lean-toolchain lake-manifest.json LICENSE _site/dataset/
+          cp ledger/DATASET_README.md _site/dataset/README.md
+          cp ledger/audit_overlay_v22.json _site/dataset/ledger/audit_overlay_v22.json
+          cp _site/space/nodes.jsonl _site/dataset/data/nodes.jsonl
+          cp _site/space/citations.jsonl _site/dataset/data/citations.jsonl
+
+      - name: Upload to HF dataset via Trusted Publisher OIDC
+        env:
+          HF_OIDC_RESOURCE: datasets/van-strien/thurston-lean
+        run: |
+          hf upload van-strien/thurston-lean _site/dataset . \
+            --type dataset \
+            --delete "Thurston/**" \
+            --commit-message "Sync Lean + ledger from GitHub (${{ github.sha }})"
+
+  sync-space:
+    name: Build & Sync Static Proof Map Space (OIDC)
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install hf CLI
+        run: |
+          curl -LsSf https://hf.co/cli/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build static Space and verify JS syntax
+        run: |
+          python3 tools/space/build_navigator.py \
+            --dag ledger/v22_dag.json \
+            --overlay ledger/audit_overlay_v22.json \
+            --template tools/space/template.html \
+            --out-dir _site/space
+          python3 -c '
+          import json, re, subprocess, tempfile, pathlib
+          html = pathlib.Path("_site/space/index.html").read_text(encoding="utf-8")
+          tags = re.findall(r"<script([^>]*)>(.*?)</script>", html, flags=re.S)
+          js_count = json_count = 0
+          for attrs, body in tags:
+              if re.search(r"\bsrc=", attrs) or not body.strip():
+                  continue
+              if "application/json" in attrs:
+                  json.loads(body)
+                  json_count += 1
+              else:
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as tf:
+                      tf.write(body)
+                      tf.flush()
+                      subprocess.run(["node", "--check", tf.name], check=True)
+                  js_count += 1
+          assert js_count > 0 and json_count > 0, (js_count, json_count)
+          print(f"Verified {json_count} JSON payload(s) and {js_count} inline JS block(s)")
+          '
+
+      - name: Upload to HF Space via Trusted Publisher OIDC
+        env:
+          HF_OIDC_RESOURCE: spaces/van-strien/thurston-proof-map
+        run: |
+          hf upload van-strien/thurston-proof-map _site/space . \
+            --type space \
+            --commit-message "Sync Proof Map Space from GitHub (${{ github.sha }})"

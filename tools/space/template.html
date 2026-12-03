@@ -1,0 +1,4133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Proof Verification Map — Complex Thurston Algorithm (v22)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<style>
+:root {
+  --paper: #FAF8F4;
+  --surface: #FFFFFF;
+  --tint: #F4F0E8;
+  --tint-soft: #F7F4EE;
+  --ink: #1E1D1B;
+  --ink-2: #524F48;
+  --ink-3: #837E75;
+  --rule: #E4DFD4;
+  --rule-strong: #CCC5B6;
+
+  /* Muted scholarly ink palette */
+  --lean: #1C5A4A;
+  --lean-bg: #EBF3F0;
+  --iface: #28598A;
+  --iface-bg: #ECF2F8;
+  --solid: #58526B;
+  --solid-bg: #F1EFF6;
+  --slip: #9A6314;
+  --slip-bg: #FAF3E6;
+  --bridge: #A03B26;
+  --bridge-bg: #FAEDE9;
+  --pending: #7A7974;
+  --pending-bg: #F0EFEA;
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--lean); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font-family: inherit; }
+
+/* Page Container */
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px 32px 68px;
+}
+
+/* Editorial Masthead */
+.masthead {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 16px;
+}
+
+.masthead-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 5px;
+}
+
+.paper-title {
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
+  color: var(--ink);
+  max-width: 840px;
+}
+
+.paper-byline {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.subtle-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: border-color 0.14s, background 0.14s;
+}
+.subtle-link:hover {
+  border-color: var(--lean);
+  background: var(--lean-bg);
+  color: var(--lean);
+  text-decoration: none;
+}
+
+/* Plain-English Explainer */
+.intro-prose {
+  margin: 12px 0 14px;
+  max-width: 840px;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.56;
+  color: var(--ink-2);
+}
+.intro-prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Tufte Proportional Status Strip */
+.status-strip {
+  margin-top: 10px;
+}
+
+.prop-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--tint);
+}
+.prop-seg {
+  height: 100%;
+  cursor: pointer;
+  border-right: 1px solid var(--paper);
+  transition: opacity 0.15s;
+}
+.prop-seg:last-child { border-right: none; }
+.prop-seg:hover { opacity: 0.78; }
+
+.seg-proved_lean { background: var(--lean); }
+.seg-lean_interface { background: var(--iface); }
+.seg-audited_solid { background: var(--solid); }
+.seg-minor_slip { background: var(--slip); }
+.seg-needs_bridge { background: var(--bridge); }
+.seg-pending { background: #B8B5AC; }
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 9px;
+  align-items: center;
+}
+
+.legend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 6px 3px 4px;
+  margin-left: -4px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s;
+}
+.legend-btn:hover { background: var(--tint); }
+.legend-btn.active {
+  background: var(--tint);
+  border-color: var(--rule-strong);
+  font-weight: 600;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.legend-num {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* Plain-English Status Guide (collapsed by default for generous laptop viewport) */
+.status-guide {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+.status-guide summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+  user-select: none;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.status-guide summary:hover { color: var(--ink-2); }
+.status-guide summary::-webkit-details-marker { display: none; }
+.status-guide summary::before {
+  content: "▸";
+  font-size: 10px;
+  color: var(--ink-3);
+  transition: transform 0.15s;
+}
+.status-guide[open] summary::before { transform: rotate(90deg); }
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 8px 26px;
+  margin-top: 10px;
+}
+.guide-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.guide-item strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Compact Non-Sticky Reading Rules Strip */
+.rules-strip {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 10px 15px;
+  margin-bottom: 16px;
+}
+
+.rules-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.rules-summary {
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+.rules-summary strong { color: var(--ink); }
+.rules-summary .open-accent { color: var(--slip); font-weight: 600; }
+.rules-summary .open-accent.urgent { color: var(--bridge); }
+.rules-summary .clean-accent { color: var(--lean); font-weight: 600; }
+
+.rules-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.simple-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+.simple-toggle input {
+  accent-color: var(--lean);
+  margin: 0;
+  cursor: pointer;
+}
+
+.text-btn {
+  background: var(--tint-soft);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+}
+.text-btn:hover { border-color: var(--lean); background: var(--tint); }
+.text-btn.active {
+  background: var(--lean);
+  border-color: var(--lean);
+  color: #fff;
+}
+
+.rules-drawer {
+  display: none;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.rules-drawer.open { display: block; }
+
+.rules-drawer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.rules-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 8px 14px;
+}
+
+.rcheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: var(--paper);
+  cursor: pointer;
+  user-select: none;
+}
+.rcheck.checked {
+  background: var(--lean-bg);
+  border-color: rgba(28, 90, 74, 0.35);
+}
+.rcheck input {
+  margin-top: 2px;
+  accent-color: var(--lean);
+}
+.rcheck-title {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.rcheck-sub {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  margin-top: 1px;
+}
+
+/* Primary Navigation Tabs */
+.tabs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 16px;
+}
+
+.tab-btn {
+  padding: 9px 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: color 0.14s, border-color 0.14s;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.active {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}
+.tab-num {
+  font-size: 12px;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Calm v22 Callout / Attention Strip (Tab 1 top) */
+.v22-banner {
+  background: var(--lean-bg);
+  border: 1px solid rgba(28, 90, 74, 0.22);
+  border-left: 3px solid var(--lean);
+  border-radius: 5px;
+  padding: 9px 14px;
+  margin-bottom: 15px;
+  font-size: 13px;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v22-banner strong {
+  color: var(--lean);
+  font-weight: 600;
+}
+
+.attention-strip {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--bridge);
+  border-radius: 5px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+.attention-head {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.attention-head span.sub {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.attention-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.attn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+}
+.attn-chip:hover {
+  border-color: var(--bridge);
+  background: var(--bridge-bg);
+}
+.attn-chip .kind {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* Toolbars */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.toolbar input[type="search"], .toolbar select {
+  padding: 6px 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+}
+.toolbar input[type="search"] {
+  min-width: 240px;
+  flex: 1 1 240px;
+}
+
+/* TAB 1: Proof Outline (Clean Tufte Sections) */
+.outline-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sec-group {
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+}
+.sec-group:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.sec-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.sec-title {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+.sec-num {
+  color: var(--ink-3);
+  font-weight: 400;
+  margin-right: 6px;
+}
+.sec-meta {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.outline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 10px 14px;
+}
+
+.result-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 11px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 0.14s, background 0.14s;
+}
+.result-card:hover {
+  border-color: var(--ink-2);
+  background: #FFFEFC;
+}
+
+.result-card.bucket-proved_lean { border-left-color: var(--lean); }
+.result-card.bucket-lean_interface { border-left-color: var(--iface); }
+.result-card.bucket-audited_solid { border-left-color: var(--solid); }
+.result-card.bucket-minor_slip { border-left-color: var(--slip); background: #FFFDF8; }
+.result-card.bucket-needs_bridge { border-left-color: var(--bridge); background: #FFFAF8; }
+.result-card.bucket-pending { border-left-color: #B8B5AC; }
+
+.result-card.is-covered {
+  opacity: 0.78;
+}
+.result-card.is-covered:hover {
+  opacity: 1;
+}
+
+.rc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.rc-label {
+  font-family: var(--serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.rc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.rc-status.st-proved_lean { color: var(--lean); font-weight: 600; }
+.rc-status.st-lean_interface { color: var(--iface); font-weight: 600; }
+.rc-status.st-minor_slip { color: var(--slip); font-weight: 600; }
+.rc-status.st-needs_bridge { color: var(--bridge); font-weight: 600; }
+
+.rc-title {
+  font-size: 13.2px;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+.rc-flag {
+  font-size: 12px;
+  color: var(--bridge);
+  line-height: 1.38;
+}
+.rc-flag.slip { color: var(--slip); }
+
+.rc-foot {
+  margin-top: auto;
+  padding-top: 5px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rc-covered-note {
+  color: var(--lean);
+  font-weight: 500;
+}
+
+/* TAB 2: Top-to-Bottom Layered Dependency Graph */
+.graph-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.preset-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.preset-label {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-right: 4px;
+}
+
+.graph-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 8px;
+}
+
+.graph-subbar-left,
+.graph-subbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.graph-jump-wrap {
+  position: relative;
+  width: min(290px, 100%);
+}
+.graph-jump-wrap input[type="search"] {
+  width: 100%;
+  padding: 5px 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+.graph-jump-wrap input[type="search"]:focus {
+  outline: none;
+  border-color: var(--lean);
+}
+.graph-jump-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: min(370px, 92vw);
+  max-height: 300px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(30, 29, 27, 0.14);
+  z-index: 30;
+  display: none;
+  padding: 4px;
+}
+.graph-jump-menu.open { display: block; }
+.gjump-item {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.gjump-item:hover,
+.gjump-item.active {
+  background: var(--tint);
+}
+.gjump-main {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+.gjump-lbl {
+  font-family: var(--serif);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.gjump-title {
+  color: var(--ink-2);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gjump-meta {
+  font-size: 11px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.gjump-empty {
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.graph-stats-badge {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.graph-hint {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.graph-frame {
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#panel-graph.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--paper);
+  padding: 12px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#panel-graph.is-fullscreen .graph-controls { margin-bottom: 6px; }
+#panel-graph.is-fullscreen .graph-subbar { margin-bottom: 6px; }
+#panel-graph.is-fullscreen .graph-hint { display: none; }
+#panel-graph.is-fullscreen .graph-frame {
+  flex: 1;
+  min-height: 0;
+}
+#panel-graph.is-fullscreen .graph-scroll {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.graph-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 6px 12px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.graph-legend-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.edge-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.edge-line {
+  width: 16px;
+  height: 2px;
+  display: inline-block;
+}
+.edge-line-dashed {
+  width: 18px;
+  height: 0;
+  border-top: 2px dashed #6B89A8;
+  background: transparent;
+}
+
+.zoom-hud {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.zoom-hud button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.zoom-hud button:hover { background: var(--tint); }
+.zoom-hud button.active {
+  background: var(--surface);
+  border-color: var(--rule-strong);
+  font-weight: 600;
+}
+.zoom-pct {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  min-width: 38px;
+  text-align: center;
+}
+.hud-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--rule-strong);
+  margin: 0 4px;
+}
+
+.graph-scroll {
+  position: relative;
+  width: 100%;
+  height: min(70vh, 640px);
+  min-height: 430px;
+  overflow: auto;
+  background: var(--surface);
+  -webkit-overflow-scrolling: touch;
+  cursor: default;
+}
+.graph-scroll.panning {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.graph-canvas-wrap {
+  min-width: 100%;
+  min-height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 8px 0 12px;
+}
+
+#graph-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Interactive Navigation Dock */
+.graph-dock {
+  display: none;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 14px 12px;
+  background: var(--paper);
+  border-top: 1px solid var(--rule-strong);
+}
+.graph-dock.visible { display: flex; }
+
+.gdock-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.gdock-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 10px;
+  min-width: 220px;
+  flex: 1;
+}
+.gdock-title {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.gdock-status {
+  font-size: 12px;
+  font-weight: 600;
+}
+.gdock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.gdock-neighbors {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+.gdock-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.gdock-row-lbl {
+  font-size: 11.5px;
+  font-weight: 600;
+  min-width: 104px;
+  padding-top: 3px;
+  flex-shrink: 0;
+}
+.gdock-row-lbl.up { color: var(--iface); }
+.gdock-row-lbl.down { color: var(--bridge); }
+
+.gdock-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: 1;
+}
+.gdock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.gdock-chip:hover {
+  border-color: var(--ink);
+  background: var(--tint);
+}
+.gdock-chip.up:hover {
+  border-color: var(--iface);
+  background: var(--iface-bg);
+}
+.gdock-chip.down:hover {
+  border-color: var(--bridge);
+  background: var(--bridge-bg);
+}
+.gdock-chip-lbl {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 12.2px;
+}
+.gdock-chip-sub {
+  color: var(--ink-2);
+  font-size: 11.2px;
+}
+.gdock-chip-off {
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-style: italic;
+}
+.gdock-none {
+  font-size: 12px;
+  color: var(--ink-3);
+  padding-top: 2px;
+}
+
+/* SVG Layer & Node Styling */
+.g-band-label {
+  font-family: var(--serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: #3E3C37;
+}
+.g-band-label.climax {
+  fill: #1C5A4A;
+}
+.g-band-sub {
+  font-family: var(--sans);
+  font-size: 10.8px;
+  fill: #837E75;
+}
+.g-node {
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+}
+.g-node.dim { opacity: 0.2; }
+.g-node .g-box {
+  fill: #FFFFFF;
+  stroke: #D5CFC2;
+  stroke-width: 1.2;
+}
+.g-node.covered .g-box { fill: #FAF8F4; }
+.g-node.climax-node .g-box { stroke: #9E9685; stroke-width: 1.5; fill: #FFFEFA; }
+.g-node.lean-focus .g-box { stroke: #1C5A4A; stroke-width: 1.8; fill: #F4FAF7; }
+.g-node.lean-focus.iface-focus .g-box { stroke: #28598A; fill: #F4F8FC; }
+.g-node:hover .g-box { stroke: #1E1D1B; stroke-width: 1.6; }
+.g-node.selected .g-box { stroke: #1E1D1B; stroke-width: 2.3; fill: #FFFEFC; }
+.g-node.up .g-box { stroke: #28598A; stroke-width: 1.9; fill: #F4F8FC; }
+.g-node.down .g-box { stroke: #A03B26; stroke-width: 1.9; fill: #FDF6F4; }
+
+.g-node-label {
+  font-family: var(--serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: #1E1D1B;
+}
+.g-node-title {
+  font-family: var(--sans);
+  font-size: 10.8px;
+  fill: #524F48;
+}
+.g-node-foot {
+  font-family: var(--sans);
+  font-size: 10px;
+  fill: #837E75;
+}
+.g-node-status {
+  font-family: var(--sans);
+  font-size: 9.8px;
+  font-weight: 600;
+}
+
+/* Tufte Clean Tables (Citations & Lean) */
+.table-wrap {
+  background: var(--surface);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  overflow-x: auto;
+}
+
+table.tufte-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.tufte-table th {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rule-strong);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  background: var(--paper);
+}
+table.tufte-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+table.tufte-table tr:last-child td { border-bottom: none; }
+table.tufte-table tr.row-covered { opacity: 0.68; }
+table.tufte-table tr.row-covered:hover { opacity: 1; }
+table.tufte-table tr.row-warning { background: #FFFBF9; }
+table.tufte-table tr.row-highlight { background: var(--lean-bg); }
+
+.bib-tag {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.bib-note {
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--ink-2);
+  padding-left: 9px;
+  border-left: 2px solid var(--rule-strong);
+}
+.bib-note.warn {
+  border-left-color: var(--bridge);
+  color: var(--bridge);
+}
+
+.inline-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  margin: 0 4px 4px 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.inline-jump:hover { border-color: var(--ink); background: var(--tint); }
+
+/* Filter chips (minimal) */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+/* Lean Coverage Tab */
+.lean-section {
+  margin-bottom: 28px;
+}
+.lean-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+}
+.lean-section-head h3 {
+  font-family: var(--serif);
+  font-size: 18px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.lean-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 12px;
+}
+.lean-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--lean);
+  border-radius: 5px;
+  padding: 14px 16px;
+}
+.lean-card.iface { border-left-color: var(--iface); }
+
+.lean-file-box {
+  margin-top: 9px;
+  padding: 9px 11px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.lean-decl {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-word;
+}
+.lean-path {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  margin-top: 3px;
+}
+.lean-note {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+
+/* Slide-over Reading Drawer */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 29, 27, 0.2);
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+.inspector-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(560px, 95vw);
+  background: var(--paper);
+  border-left: 1px solid var(--rule-strong);
+  box-shadow: -8px 0 28px rgba(30, 29, 27, 0.12);
+  z-index: 60;
+  transform: translateX(100%);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+}
+.inspector-drawer.open { transform: translateX(0); }
+
+.drawer-header {
+  padding: 16px 20px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.drawer-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.drawer-title {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 700;
+  margin: 2px 0 0;
+  line-height: 1.25;
+}
+.drawer-subtitle {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 0;
+}
+.drawer-status-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.drawer-body {
+  padding: 18px 20px 36px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.d-block {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 13px 15px;
+}
+.d-block.alert-bridge { border-left: 3px solid var(--bridge); background: #FFFAF8; }
+.d-block.alert-slip { border-left: 3px solid var(--slip); background: #FFFDF8; }
+.d-block.alert-lean { border-left: 3px solid var(--lean); }
+
+.d-block h4 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  display: flex;
+  justify-content: space-between;
+}
+
+.math-prose {
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink);
+  overflow-x: auto;
+}
+.math-prose p { margin: 0 0 8px; }
+.math-prose p:last-child { margin-bottom: 0; }
+.math-prose ol, .math-prose ul { margin: 6px 0 8px 20px; padding: 0; }
+.math-prose li { margin-bottom: 4px; }
+
+.inline-ref-btn, .inline-cite-btn {
+  display: inline;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.inline-ref-btn {
+  background: var(--iface-bg);
+  color: var(--iface);
+  border: 1px solid rgba(40, 89, 138, 0.25);
+}
+.inline-ref-btn:hover { background: var(--iface); color: #fff; }
+.inline-cite-btn {
+  background: var(--tint);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+}
+.inline-cite-btn:hover { background: var(--ink); color: #fff; }
+
+.case-tag {
+  display: inline-block;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 10.5px;
+  color: #fff;
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.case-E { background: var(--iface); }
+.case-M { background: var(--solid); }
+.case-R { background: var(--slip); }
+
+.issue-list {
+  margin: 8px 0 0 18px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.issue-list li { margin-bottom: 6px; }
+
+.cite-mini {
+  padding: 9px 11px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  margin-bottom: 8px;
+  font-size: 12.5px;
+}
+.cite-mini:last-child { margin-bottom: 0; }
+.cite-mini.warn { border-left: 3px solid var(--bridge); background: #FFFBF9; }
+
+details.collapsible summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lean);
+  user-select: none;
+}
+details.collapsible[open] summary { margin-bottom: 10px; }
+
+pre.raw-tex {
+  margin: 8px 0 0;
+  padding: 11px 13px;
+  background: #23221F;
+  color: #EDE8DC;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 36px 20px;
+  color: var(--ink-2);
+  border: 1px dashed var(--rule-strong);
+  border-radius: 6px;
+}
+
+.footer-note {
+  margin-top: 36px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--ink-3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .page { padding: 16px 14px 48px; }
+  .paper-title { font-size: 22px; }
+  .outline-grid { grid-template-columns: 1fr; }
+  .lean-grid { grid-template-columns: 1fr; }
+  .graph-scroll { height: 500px; }
+  .gdock-row { flex-direction: column; gap: 4px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <!-- Editorial Masthead -->
+  <header class="masthead">
+    <div class="masthead-row">
+      <div>
+        <div class="kicker" id="paper-kicker">Proof Verification Map</div>
+        <h1 class="paper-title" id="paper-title"></h1>
+        <div class="paper-byline" id="paper-meta"></div>
+      </div>
+      <div class="header-actions" id="header-links"></div>
+    </div>
+
+    <p class="intro-prose">
+      Companion verification map built by Daniel van Strien (using AI coding and proving agents) for
+      every theorem, lemma, and external reference in the manuscript. It separates
+      <strong>Lean 4 kernel-checked proofs</strong> (standalone Mathlib cores and explicit-interface
+      theorems) from <strong>AI referee reviews</strong> (an audit aid, not a substitute for human
+      mathematical verification) and <strong>published literature</strong>; the manuscript as a whole
+      is not formalized end to end. Click any result to read its statement and proof, or switch to
+      the <strong>Dependency Graph</strong> to trace proof chains into Theorems A–E, polynomial-like
+      maps, and Epstein finite-type maps.
+    </p>
+
+    <div class="status-strip">
+      <div class="prop-bar" id="stacked-bar" role="img" aria-label="Verification status breakdown"></div>
+      <div class="legend-row" id="breakdown-legend"></div>
+      <details class="status-guide">
+        <summary>How to read these labels (click any label above to filter)</summary>
+        <div class="guide-grid" id="legend-key-grid"></div>
+      </details>
+    </div>
+  </header>
+
+  <!-- Compact Non-Sticky Reading Rules Strip -->
+  <section class="rules-strip" aria-label="Reading rules">
+    <div class="rules-bar">
+      <div class="rules-summary" id="rules-summary"></div>
+      <div class="rules-controls">
+        <label class="simple-toggle">
+          <input type="checkbox" id="chk-openOnlyGlobal" />
+          <span>Show open items only</span>
+        </label>
+        <button type="button" class="text-btn" id="toggle-rules-btn">Reading rules ▾</button>
+      </div>
+    </div>
+
+    <div class="rules-drawer" id="rules-drawer">
+      <div class="rules-drawer-top">
+        <span>Choose what you are comfortable treating as already verified — anything that depends on an unchecked result, recent preprint, or flagged citation stays highlighted.</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="text-btn" id="preset-strict">Lean only</button>
+          <button type="button" class="text-btn" id="preset-standard">Standard referee</button>
+          <button type="button" class="text-btn" id="preset-none">Inspect everything</button>
+        </div>
+      </div>
+      <div class="rules-checks">
+        <label class="rcheck" id="lbl-acceptLean">
+          <input type="checkbox" id="chk-acceptLean" checked />
+          <span>
+            <span class="rcheck-title">Lean 4 + Mathlib proofs</span>
+            <span class="rcheck-sub">Machine-checked proofs (and Lean steps of interface proofs when assumptions are also accepted)</span>
+          </span>
+        </label>
+        <label class="rcheck" id="lbl-acceptClassic">
+          <input type="checkbox" id="chk-acceptClassic" checked />
+          <span>
+            <span class="rcheck-title">Classic textbooks (&gt;20 years old)</span>
+            <span class="rcheck-sub">Standard references published in or before 2006 without open warnings</span>
+          </span>
+        </label>
+        <label class="rcheck" id="lbl-acceptRefereed">
+          <input type="checkbox" id="chk-acceptRefereed" checked />
+          <span>
+            <span class="rcheck-title">Verified refereed papers (5–20 years)</span>
+            <span class="rcheck-sub">Published 2007–2021 citations whose exact claim was checked (warnings stay open)</span>
+          </span>
+        </label>
+        <label class="rcheck" id="lbl-acceptSolid">
+          <input type="checkbox" id="chk-acceptSolid" checked />
+          <span>
+            <span class="rcheck-title">AI-reviewed solid proofs</span>
+            <span class="rcheck-sub">Checked by independent AI referee passes with no gaps found (not Lean-checked)</span>
+          </span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Primary Navigation Tabs -->
+  <nav class="tabs-nav" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="outline" role="tab" aria-selected="true">
+      Proof Outline <span class="tab-num" id="tab-count-outline"></span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="graph" role="tab" aria-selected="false">
+      Dependency Graph <span class="tab-num" id="tab-count-graph"></span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="citations" role="tab" aria-selected="false">
+      References <span class="tab-num" id="tab-count-citations"></span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="lean" role="tab" aria-selected="false">
+      Lean 4 Proofs <span class="tab-num" id="tab-count-lean"></span>
+    </button>
+  </nav>
+
+  <!-- TAB 1: Proof Outline -->
+  <section class="tab-panel active" id="panel-outline">
+    <div id="attention-strip"></div>
+
+    <div class="toolbar">
+      <input type="search" id="map-search" placeholder="Search results by number, title, topic, or citation…" />
+      <select id="map-section">
+        <option value="all">All sections</option>
+      </select>
+      <select id="map-bucket">
+        <option value="all">All verification statuses</option>
+      </select>
+    </div>
+
+    <div class="outline-sections" id="outline-sections"></div>
+  </section>
+
+  <!-- TAB 2: Top-to-Bottom Layered Dependency Graph -->
+  <section class="tab-panel" id="panel-graph">
+    <div class="graph-controls">
+      <div class="preset-strip" id="graph-presets">
+        <span class="preset-label">Trace:</span>
+        <button type="button" class="text-btn active" data-gpreset="spine">Main Theorems &amp; Core Spine</button>
+        <button type="button" class="text-btn" data-gpreset="ab">Trace Theorems A–B (Entire)</button>
+        <button type="button" class="text-btn" data-gpreset="c">Trace Theorem C (Meromorphic)</button>
+        <button type="button" class="text-btn" data-gpreset="d">Trace Theorem D (Rational)</button>
+        <button type="button" class="text-btn" data-gpreset="epstein" id="preset-epstein-btn">Trace Epstein Criterion</button>
+        <button type="button" class="text-btn" data-gpreset="lean">Lean-backed results &amp; chains</button>
+        <button type="button" class="text-btn" data-gpreset="all" id="preset-all-btn">All 58 results</button>
+      </div>
+    </div>
+
+    <div class="graph-subbar">
+      <div class="graph-subbar-left">
+        <div class="graph-jump-wrap" id="graph-jump-wrap">
+          <input type="search" id="graph-jump-input" placeholder="Jump to result… (e.g. Theorem D, 4.10, Epstein)" autocomplete="off" aria-label="Jump to result in dependency graph" />
+          <div class="graph-jump-menu" id="graph-jump-menu" role="listbox"></div>
+        </div>
+        <button type="button" class="text-btn" id="graph-clear-iso" style="display:none;">← Back to trace view</button>
+      </div>
+      <div class="graph-subbar-right">
+        <label class="simple-toggle" title="Transitive shortcut edges are hidden when unfocused for legibility. Hovering or clicking any card always reveals all of its direct upstream and downstream links.">
+          <input type="checkbox" id="graph-show-shortcuts" />
+          <span>Show all shortcuts</span>
+        </label>
+        <span class="graph-stats-badge" id="graph-stats-badge"></span>
+      </div>
+    </div>
+
+    <div class="graph-hint">
+      <span>Proof flows top → bottom from §2 Setup into Main Theorems (A–E) and Applications (§11–12). Click a card to lock &amp; walk its neighbors below; double-click to read statement &amp; audit.</span>
+      <span>Scroll vertically naturally · ⌘/Ctrl + scroll or +/− to zoom</span>
+    </div>
+
+    <div class="graph-frame" id="graph-frame">
+      <div class="graph-topbar">
+        <div class="graph-legend-inline">
+          <span class="edge-swatch"><span class="edge-line" style="background:#28598A;"></span>Depends on (upstream)</span>
+          <span class="edge-swatch"><span class="edge-line" style="background:#A03B26;"></span>Used by (downstream)</span>
+          <span class="edge-swatch"><span class="edge-line edge-line-dashed"></span>Indirect chain</span>
+        </div>
+        <div class="zoom-hud">
+          <button type="button" id="zoom-out" title="Zoom out">−</button>
+          <span class="zoom-pct" id="zoom-pct">100%</span>
+          <button type="button" id="zoom-in" title="Zoom in">+</button>
+          <span class="hud-sep"></span>
+          <button type="button" id="zoom-100" class="active" title="100% readable width with natural vertical scrolling">100% readable</button>
+          <button type="button" id="zoom-fit" title="Fit whole graph into view">Fit whole</button>
+          <span class="hud-sep"></span>
+          <button type="button" id="graph-reset" title="Reset dependency graph to default view">↺ Reset</button>
+          <button type="button" id="graph-fullscreen" title="Toggle fullscreen view (F)">⤢ Fullscreen</button>
+        </div>
+      </div>
+
+      <div class="graph-scroll" id="graph-scroll">
+        <div class="graph-canvas-wrap" id="graph-canvas-wrap">
+          <svg id="graph-svg" aria-label="Interactive proof dependency graph">
+            <defs>
+              <marker id="g-arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#BEB8AA" />
+              </marker>
+              <marker id="g-arr-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#28598A" />
+              </marker>
+              <marker id="g-arr-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#A03B26" />
+              </marker>
+            </defs>
+            <g id="graph-root"></g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="graph-dock" id="graph-dock">
+        <div class="gdock-head">
+          <div class="gdock-title-wrap">
+            <span class="dot" id="gdock-dot"></span>
+            <span class="gdock-title" id="gdock-title"></span>
+            <span class="gdock-status" id="gdock-status"></span>
+          </div>
+          <div class="gdock-actions">
+            <button type="button" class="text-btn" id="gdock-back" style="display:none;">← Prev</button>
+            <button type="button" class="text-btn" id="gdock-center" title="Scroll selected card to center">Center</button>
+            <button type="button" class="text-btn" id="gdock-isolate">Isolate this chain</button>
+            <button type="button" class="text-btn active" id="gdock-inspect">Read statement &amp; audit →</button>
+            <button type="button" class="text-btn" id="gdock-clear" title="Clear selection">✕</button>
+          </div>
+        </div>
+        <div class="gdock-neighbors">
+          <div class="gdock-row">
+            <span class="gdock-row-lbl up" id="gdock-up-lbl">Depends on</span>
+            <div class="gdock-chips" id="gdock-up-chips"></div>
+          </div>
+          <div class="gdock-row">
+            <span class="gdock-row-lbl down" id="gdock-down-lbl">Used by</span>
+            <div class="gdock-chips" id="gdock-down-chips"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: References -->
+  <section class="tab-panel" id="panel-citations">
+    <div class="toolbar">
+      <input type="search" id="cite-search" placeholder="Filter references by author, title, tag, or audit note…" />
+      <select id="cite-maturity">
+        <option value="all">All reference ages</option>
+        <option value="classic_20y">Classic textbook (20+ yrs)</option>
+        <option value="refereed_5_20y">Refereed paper (5–20 yrs)</option>
+        <option value="recent_preprint">Recent preprint</option>
+        <option value="unpublished_notes">Unpublished manuscript / notes</option>
+      </select>
+      <select id="cite-checked">
+        <option value="all">All check states</option>
+        <option value="verified">Checked against source</option>
+        <option value="warning">Flagged warning</option>
+        <option value="cited_only">Not opened yet</option>
+      </select>
+      <label class="simple-toggle">
+        <input type="checkbox" id="cite-in-proofs" />
+        <span>Cited inside proofs only</span>
+      </label>
+    </div>
+
+    <div class="chip-row" id="cite-quick-chips"></div>
+
+    <div class="table-wrap">
+      <table class="tufte-table">
+        <thead>
+          <tr>
+            <th style="width:92px;">Tag</th>
+            <th>Reference &amp; Verification Note</th>
+            <th style="width:155px;">Age / Venue</th>
+            <th style="width:130px;">Check State</th>
+            <th style="width:85px;">Source</th>
+            <th style="width:210px;">Used by Results</th>
+          </tr>
+        </thead>
+        <tbody id="citations-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: Lean 4 Proofs -->
+  <section class="tab-panel" id="panel-lean">
+    <div id="lean-ledger-content"></div>
+  </section>
+
+  <footer class="footer-note">
+    <span id="footer-left"></span>
+    <span>Raw data: <a href="nodes.jsonl" target="_blank">nodes.jsonl</a> · <a href="citations.jsonl" target="_blank">citations.jsonl</a></span>
+  </footer>
+</div>
+
+<!-- Right-hand Slide-over Reading Drawer -->
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<aside class="inspector-drawer" id="inspector-drawer" aria-label="Result details">
+  <div class="drawer-header">
+    <div class="drawer-topbar">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="text-btn" id="drawer-back" disabled>← Back</button>
+        <span id="drawer-loc" style="font-size:12px;color:var(--ink-3);"></span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="text-btn" id="drawer-show-graph">Show in graph</button>
+        <button type="button" class="text-btn" id="drawer-close" aria-label="Close">Close ✕</button>
+      </div>
+    </div>
+    <h2 class="drawer-title" id="drawer-title"></h2>
+    <p class="drawer-subtitle" id="drawer-subtitle"></p>
+    <div class="drawer-status-line" id="drawer-status-line"></div>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<script id="navigator-data" type="application/json">__NAVIGATOR_DATA__</script>
+<script>
+(function () {
+  "use strict";
+
+  const DATA = JSON.parse(document.getElementById("navigator-data").textContent);
+
+  const BUCKET_META = {
+    proved_lean: {
+      label: "Machine-checked (Lean 4)",
+      short: "Lean 4",
+      color: "#1C5A4A",
+      desc: "Verified completely by the Lean 4 proof assistant from standard Mathlib foundations, with no extra assumptions."
+    },
+    lean_interface: {
+      label: "Partial Lean / from assumptions",
+      short: "Partial Lean",
+      color: "#28598A",
+      desc: "Lean 4 verified the logical steps given explicitly listed classical assumptions, or checked key analytic sub-steps."
+    },
+    audited_solid: {
+      label: "AI-reviewed: solid",
+      short: "AI-reviewed solid",
+      color: "#58526B",
+      desc: "Checked line-by-line by parallel AI referee passes (Gemini, plus Kimi-K3.1-Pro, DeepSeek-V4.1-Flash, and GLM-5.3 via Hugging Face Inference Providers) with no mathematical gaps found — an audit aid, not machine-checked in Lean."
+    },
+    minor_slip: {
+      label: "Minor slip to polish",
+      short: "Minor slip",
+      color: "#9A6314",
+      desc: "Main argument holds, with small wording, notation, or edge-case fixes noted for the author."
+    },
+    needs_bridge: {
+      label: "Needs explicit bridge",
+      short: "Needs bridge",
+      color: "#A03B26",
+      desc: "No counterexample found, but a non-trivial step or external reference needs an explicit bridging argument in the paper."
+    },
+    pending: {
+      label: "Not yet reviewed",
+      short: "Not reviewed",
+      color: "#7A7974",
+      desc: "Extracted from the manuscript, awaiting review."
+    }
+  };
+
+  const MATURITY_LABEL = {
+    classic_20y: "Classic textbook (20+ yrs)",
+    refereed_5_20y: "Refereed paper (5–20 yrs)",
+    recent_preprint: "Recent preprint",
+    unpublished_notes: "Unpublished notes"
+  };
+
+  const CHECKED_LABEL = {
+    verified: "Checked",
+    warning: "Warning",
+    cited_only: "Not opened"
+  };
+
+  const KATEX_MACROS = {
+    "\\CC": "\\mathbb{C}",
+    "\\RR": "\\mathbb{R}",
+    "\\T": "\\mathcal{T}",
+    "\\Ext": "\\operatorname{Ext}",
+    "\\Mod": "\\operatorname{Mod}",
+    "\\dd": "\\mathrm{d}",
+    "\\area": "\\operatorname{area}",
+    "\\Chat": "\\widehat{\\mathbb{C}}",
+    "\\Spec": "\\operatorname{Spec}",
+    "\\ord": "\\operatorname{ord}",
+    "\\Crit": "\\operatorname{Crit}"
+  };
+
+  const GRAPH_LAYERS = [
+    { key: "sec2", title: "Section 2 — Setup & Contraction", sub: "Pushforward, records & continuity", climax: false },
+    { key: "sec4", title: "Section 4 — Torus & Thurston Matrix", sub: "Vertical cylinders, matrix & Levy cycles", climax: false },
+    { key: "sec5", title: "Section 5 — Transport & Limit Measure", sub: "Hilbert metric, transport & depth j", climax: false },
+    { key: "sec6", title: "Section 6 — Finite Covering", sub: "Bounded-degree cover over subsurface", climax: false },
+    { key: "sec7", title: "Section 7 — Components & Clusters", sub: "Cylinder mass & rational towers", climax: false },
+    { key: "sec9", title: "Section 9 — Obstructions & Necessity", sub: "Hyperbolic area & necessity", climax: false },
+    { key: "main", title: "Main Theorems (A–E)", sub: "Stated §1 · Proved §§8–10", climax: "main" },
+    { key: "apps", title: "Applications (§11 PL & §12 Epstein)", sub: "Polynomial-like & Epstein finite-type", climax: "apps" }
+  ];
+
+  const SVG_STATUS_SHORT = {
+    proved_lean: "Lean 4",
+    lean_interface: "Partial Lean",
+    audited_solid: "AI solid",
+    minor_slip: "Minor slip",
+    needs_bridge: "Needs bridge",
+    pending: "Pending"
+  };
+
+  function graphLayerKey(n) {
+    if (n.section_num === 1) return "main";
+    if (n.section_num === 2) return "sec2";
+    if (n.section_num === 4) return "sec4";
+    if (n.section_num === 5) return "sec5";
+    if (n.section_num === 6) return "sec6";
+    if (n.section_num === 7) return "sec7";
+    if (n.section_num === 9) return "sec9";
+    if (n.section_num === 11 || n.section_num === 12) return "apps";
+    return "sec" + String(n.section_num || 0);
+  }
+
+  const nodeById = Object.create(null);
+  DATA.nodes.forEach((n) => { nodeById[n.id] = n; });
+  const citeByKey = Object.create(null);
+  DATA.citations.forEach((c) => { citeByKey[c.key] = c; });
+
+  const state = {
+    tab: "outline",
+    threshold: {
+      acceptLean: true,
+      acceptClassic: true,
+      acceptRefereed: true,
+      acceptSolid: true
+    },
+    openOnly: false,
+    outline: {
+      search: "",
+      section: "all",
+      bucket: "all"
+    },
+    graph: {
+      preset: "spine",
+      isolatedId: null,
+      selectedId: null,
+      hoveredId: null,
+      showShortcuts: false,
+      viewMode: "readable",
+      scale: 1,
+      contentW: 1148,
+      contentH: 1520,
+      hasInitialized: false,
+      walkHistory: []
+    },
+    cite: {
+      search: "",
+      maturity: "all",
+      checked: "all",
+      inProofsOnly: false,
+      highlightKey: null
+    },
+    leanFilter: {
+      section: "all"
+    },
+    drawerHistory: [],
+    currentNodeId: null
+  };
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* Clean plain-Unicode math helper for SVG text (no raw $...$ or TeX commands) */
+  function plainMath(str) {
+    if (!str) return "";
+    let s = String(str);
+    s = s.replace(/\\emph\{([^}]*)\}/g, "$1")
+      .replace(/\\textbf\{([^}]*)\}/g, "$1")
+      .replace(/\\textit\{([^}]*)\}/g, "$1")
+      .replace(/\\mathrm\{([^}]*)\}/g, "$1")
+      .replace(/\\text\{([^}]*)\}/g, "$1")
+      .replace(/\\operatorname\{([^}]*)\}/g, "$1")
+      .replace(/\\widehat\{\\CC\}|\\widehat\\CC|\\Chat\b/g, "ℂ̂")
+      .replace(/\\mathbb\{C\}|\\CC\b/g, "ℂ")
+      .replace(/\\mathbb\{R\}|\\RR\b/g, "ℝ")
+      .replace(/\\mathbb\{Z\}/g, "ℤ")
+      .replace(/\\mathbb\{D\}/g, "𝔻")
+      .replace(/\\mathbb\{H\}/g, "ℍ")
+      .replace(/\\mathcal\{T\}|\\T\b/g, "𝒯")
+      .replace(/\\alpha\b/g, "α")
+      .replace(/\\beta\b/g, "β")
+      .replace(/\\gamma\b/g, "γ")
+      .replace(/\\Gamma\b/g, "Γ")
+      .replace(/\\delta\b/g, "δ")
+      .replace(/\\epsilon\b|\\varepsilon\b/g, "ε")
+      .replace(/\\theta\b/g, "θ")
+      .replace(/\\lambda\b/g, "λ")
+      .replace(/\\Lambda\b/g, "Λ")
+      .replace(/\\mu\b/g, "μ")
+      .replace(/\\pi\b/g, "π")
+      .replace(/\\rho\b/g, "ρ")
+      .replace(/\\sigma\b/g, "σ")
+      .replace(/\\Sigma\b/g, "Σ")
+      .replace(/\\phi\b|\\varphi\b/g, "φ")
+      .replace(/\\psi\b/g, "ψ")
+      .replace(/\\omega\b/g, "ω")
+      .replace(/\\le\b|\\leq\b/g, "≤")
+      .replace(/\\ge\b|\\geq\b/g, "≥")
+      .replace(/\\ne\b|\\neq\b/g, "≠")
+      .replace(/\\infty\b/g, "∞")
+      .replace(/\\times\b/g, "×")
+      .replace(/\\cdot\b/g, "·")
+      .replace(/\\subset\b/g, "⊂")
+      .replace(/\\supset\b/g, "⊃")
+      .replace(/\\subseteq\b/g, "⊆")
+      .replace(/\\supseteq\b/g, "⊇")
+      .replace(/\\setminus\b/g, "∖")
+      .replace(/\\to\b|\\rightarrow\b/g, "→")
+      .replace(/\\S\b/g, "§")
+      .replace(/---/g, "—")
+      .replace(/--/g, "–")
+      .replace(/~/g, " ");
+
+    const supMap = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "+": "⁺", "-": "⁻", "n": "ⁿ" };
+    s = s.replace(/\^\{([0-9+\-n]+)\}/g, (_, g) => g.split("").map((c) => supMap[c] || c).join(""));
+    s = s.replace(/\^([0-9+\-n])/g, (_, c) => supMap[c] || c);
+    s = s.replace(/\$+/g, "").replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
+    return s;
+  }
+
+  function truncate(str, max) {
+    if (!str) return "";
+    const clean = str.replace(/\s+/g, " ").trim();
+    return clean.length > max ? clean.slice(0, max - 1) + "…" : clean;
+  }
+
+  function evaluateThreshold() {
+    const t = state.threshold;
+    const citeAccepted = Object.create(null);
+    DATA.citations.forEach((c) => {
+      if (c.checked === "warning") citeAccepted[c.key] = false;
+      else if (c.maturity === "classic_20y") citeAccepted[c.key] = !!t.acceptClassic;
+      else if (c.maturity === "refereed_5_20y") citeAccepted[c.key] = !!t.acceptRefereed && c.checked === "verified";
+      else citeAccepted[c.key] = false;
+    });
+
+    const nodeIntrinsic = Object.create(null);
+    DATA.nodes.forEach((n) => {
+      if (n.lean_status === "proved_lean") {
+        nodeIntrinsic[n.id] = !!t.acceptLean;
+      } else if (n.lean_status === "lean_from_interface" || n.lean_status === "partial_lean") {
+        nodeIntrinsic[n.id] = !!t.acceptLean && (n.audit.verdict === "SOLID" && !!t.acceptSolid);
+      } else if (n.audit.verdict === "SOLID") {
+        nodeIntrinsic[n.id] = !!t.acceptSolid;
+      } else {
+        nodeIntrinsic[n.id] = false;
+      }
+    });
+
+    const nodeEval = Object.create(null);
+    const visiting = Object.create(null);
+    function evalNode(id) {
+      if (nodeEval[id]) return nodeEval[id];
+      if (visiting[id]) return { accepted: false, intrinsic: false, blockedByCites: [], blockedByDeps: [], blocked: false };
+      visiting[id] = true;
+      const n = nodeById[id];
+      const intrinsic = !!nodeIntrinsic[id];
+      const blockedByCites = [];
+      const seenC = Object.create(null);
+      (n.cites || []).forEach((c) => {
+        if (!seenC[c.key] && !citeAccepted[c.key]) {
+          seenC[c.key] = true;
+          blockedByCites.push(c.key);
+        }
+      });
+      const blockedByDeps = [];
+      (n.dep_nodes || []).forEach((depId) => {
+        if (nodeById[depId] && !evalNode(depId).accepted) blockedByDeps.push(depId);
+      });
+      const accepted = intrinsic && blockedByCites.length === 0 && blockedByDeps.length === 0;
+      const res = {
+        accepted,
+        intrinsic,
+        blockedByCites,
+        blockedByDeps,
+        blocked: intrinsic && !accepted
+      };
+      nodeEval[id] = res;
+      visiting[id] = false;
+      return res;
+    }
+
+    DATA.nodes.forEach((n) => evalNode(n.id));
+    return { citeAccepted, nodeEval };
+  }
+
+  function getNeighborhood(rootId) {
+    const upDirect = new Set();
+    const upTrans = new Set();
+    const downDirect = new Set();
+    const downTrans = new Set();
+    if (!rootId || !nodeById[rootId]) return { upDirect, upTrans, downDirect, downTrans };
+
+    const qUp = [];
+    nodeById[rootId].dep_nodes.forEach((d) => {
+      if (nodeById[d]) { upDirect.add(d); upTrans.add(d); qUp.push(d); }
+    });
+    while (qUp.length) {
+      const cur = qUp.shift();
+      nodeById[cur].dep_nodes.forEach((d) => {
+        if (nodeById[d] && !upTrans.has(d) && d !== rootId) { upTrans.add(d); qUp.push(d); }
+      });
+    }
+
+    const qDown = [];
+    nodeById[rootId].dependents.forEach((d) => {
+      if (nodeById[d]) { downDirect.add(d); downTrans.add(d); qDown.push(d); }
+    });
+    while (qDown.length) {
+      const cur = qDown.shift();
+      nodeById[cur].dependents.forEach((d) => {
+        if (nodeById[d] && !downTrans.has(d) && d !== rootId) { downTrans.add(d); qDown.push(d); }
+      });
+    }
+    return { upDirect, upTrans, downDirect, downTrans };
+  }
+
+  function getAncestors(rootIds) {
+    const set = new Set();
+    const q = [];
+    rootIds.forEach((id) => {
+      if (nodeById[id] && !set.has(id)) {
+        set.add(id);
+        q.push(id);
+      }
+    });
+    while (q.length) {
+      const cur = q.shift();
+      nodeById[cur].dep_nodes.forEach((d) => {
+        if (nodeById[d] && !set.has(d)) {
+          set.add(d);
+          q.push(d);
+        }
+      });
+    }
+    return set;
+  }
+
+  function getDescendants(rootIds) {
+    const set = new Set();
+    const q = [];
+    rootIds.forEach((id) => {
+      if (nodeById[id] && !set.has(id)) {
+        set.add(id);
+        q.push(id);
+      }
+    });
+    while (q.length) {
+      const cur = q.shift();
+      nodeById[cur].dependents.forEach((d) => {
+        if (nodeById[d] && !set.has(d)) {
+          set.add(d);
+          q.push(d);
+        }
+      });
+    }
+    return set;
+  }
+
+  /* Header & Status Key */
+  function renderHeader() {
+    const p = DATA.paper;
+    const s = DATA.stats;
+    document.getElementById("paper-title").textContent = p.title;
+    document.getElementById("paper-meta").innerHTML =
+      `<span><strong>${esc(p.author)}</strong></span>` +
+      `<span>${esc(p.version)}</span>` +
+      `<span>${s.node_count} results · ${s.edge_count} internal proof links · ${s.citation_count} references</span>`;
+
+    const kickerEl = document.getElementById("paper-kicker");
+    if (kickerEl) {
+      kickerEl.textContent =
+        p.visibility === "public"
+          ? "Proof Verification Map"
+          : "Proof Verification Map · Private Preview";
+    }
+    const hLinks = [];
+    if (p.arxiv_url) {
+      const paperLabel = p.arxiv_url.includes("hexagonmath.org")
+        ? "Read on Hexagon ↗"
+        : p.arxiv_url.includes("arxiv.org")
+          ? "Read on arXiv ↗"
+          : "Read paper ↗";
+      hLinks.push(`<a class="subtle-link" href="${esc(p.arxiv_url)}" target="_blank" rel="noopener noreferrer">${paperLabel}</a>`);
+    }
+    if (p.lean_repo_url) {
+      hLinks.push(`<a class="subtle-link" href="${esc(p.lean_repo_url)}" target="_blank" rel="noopener noreferrer">Browse Lean 4 files ↗</a>`);
+    }
+    document.getElementById("header-links").innerHTML = hLinks.join("");
+
+    const barEl = document.getElementById("stacked-bar");
+    const legEl = document.getElementById("breakdown-legend");
+    barEl.innerHTML = "";
+    legEl.innerHTML = "";
+
+    Object.keys(BUCKET_META).forEach((key) => {
+      const count = s.bucket_counts[key] || 0;
+      if (count <= 0) return;
+      const pct = s.node_count ? (count / s.node_count) * 100 : 0;
+
+      const seg = document.createElement("div");
+      seg.className = `prop-seg seg-${key}`;
+      seg.style.width = `${Math.max(pct, 1.4)}%`;
+      seg.title = `${BUCKET_META[key].label}: ${count} of ${s.node_count} results`;
+      seg.addEventListener("click", () => filterByBucketFromHeader(key));
+      barEl.appendChild(seg);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "legend-btn" + (state.outline.bucket === key ? " active" : "");
+      btn.title = BUCKET_META[key].desc;
+      btn.innerHTML = `<span class="dot" style="background:${BUCKET_META[key].color}"></span>${esc(BUCKET_META[key].label)} <span class="legend-num">${count}</span>`;
+      btn.addEventListener("click", () => filterByBucketFromHeader(key));
+      legEl.appendChild(btn);
+    });
+
+    const keyGrid = document.getElementById("legend-key-grid");
+    keyGrid.innerHTML = Object.keys(BUCKET_META)
+      .filter((k) => (s.bucket_counts[k] || 0) > 0)
+      .map((key) =>
+        `<div class="guide-item"><span class="dot" style="background:${BUCKET_META[key].color};margin-top:5px;"></span><span><strong>${esc(BUCKET_META[key].label)}:</strong> ${esc(BUCKET_META[key].desc)}</span></div>`
+      ).join("");
+
+    document.getElementById("tab-count-outline").textContent = String(s.node_count);
+    document.getElementById("tab-count-graph").textContent = `${s.edge_count} links`;
+    document.getElementById("tab-count-citations").textContent = String(s.citation_count);
+    const leanCount = DATA.nodes.filter((n) => n.lean_status !== "none").length;
+    document.getElementById("tab-count-lean").textContent = `${leanCount}/${s.node_count}`;
+
+    const epBtn = document.getElementById("preset-epstein-btn");
+    if (epBtn && nodeById["thm:ep-final"]) {
+      epBtn.textContent = `Trace ${nodeById["thm:ep-final"].label} (Epstein)`;
+    }
+    const allBtn = document.getElementById("preset-all-btn");
+    if (allBtn) {
+      allBtn.textContent = `All ${s.node_count} results`;
+    }
+
+    document.getElementById("footer-left").textContent =
+      `Built from ${p.source_file} · ${s.node_count} results, ${s.edge_count} proof links, ${s.citation_count} references`;
+  }
+
+  function populateBucketSelect() {
+    const sel = document.getElementById("map-bucket");
+    sel.innerHTML = `<option value="all">All verification statuses</option>`;
+    Object.keys(BUCKET_META).forEach((key) => {
+      const count = DATA.stats.bucket_counts[key] || 0;
+      if (count > 0) {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = `${BUCKET_META[key].label} (${count})`;
+        sel.appendChild(opt);
+      }
+    });
+    sel.value = state.outline.bucket;
+  }
+
+  function filterByBucketFromHeader(bucket) {
+    state.outline.bucket = state.outline.bucket === bucket ? "all" : bucket;
+    document.getElementById("map-bucket").value = state.outline.bucket;
+    switchTab("outline");
+    renderAll();
+  }
+
+  /* Reading Rules Bar */
+  function renderRulesBar(evalRes) {
+    const { nodeEval } = evalRes;
+    let covered = 0, blocked = 0, bridge = 0, slip = 0;
+    DATA.nodes.forEach((n) => {
+      const ev = nodeEval[n.id];
+      if (ev.accepted) covered++;
+      else {
+        if (ev.blocked) blocked++;
+        if (n.trust_bucket === "needs_bridge") bridge++;
+        else if (n.trust_bucket === "minor_slip") slip++;
+      }
+    });
+    const openCount = DATA.nodes.length - covered;
+    const warnCites = DATA.citations.filter((c) => c.checked === "warning").length;
+
+    const parts = [];
+    if (bridge) parts.push(`${bridge} needs bridge`);
+    if (slip) parts.push(`${slip} minor slip${slip > 1 ? "s" : ""}`);
+    if (blocked) parts.push(`${blocked} cite a recent preprint, unpublished note, or flagged reference`);
+
+    const isUrgent = bridge > 0 || slip > 0;
+    const summaryEl = document.getElementById("rules-summary");
+    if (openCount === 0) {
+      summaryEl.innerHTML =
+        `<span class="clean-accent">All ${DATA.nodes.length} results</span> are covered under your current reading rules` +
+        (warnCites ? ` · ${warnCites} reference warning${warnCites > 1 ? "s" : ""}` : "") + ".";
+    } else {
+      summaryEl.innerHTML =
+        `<strong>${covered} of ${DATA.nodes.length} results</strong> are covered under your current reading rules, leaving ` +
+        `<span class="open-accent${isUrgent ? " urgent" : ""}">${openCount} open item${openCount === 1 ? "" : "s"}</span>` +
+        (parts.length ? ` (${parts.join(" · ")})` : "") +
+        (warnCites ? ` · ${warnCites} reference warning${warnCites > 1 ? "s" : ""}` : "") + ".";
+    }
+
+    [
+      ["acceptLean", "lbl-acceptLean", "chk-acceptLean"],
+      ["acceptClassic", "lbl-acceptClassic", "chk-acceptClassic"],
+      ["acceptRefereed", "lbl-acceptRefereed", "chk-acceptRefereed"],
+      ["acceptSolid", "lbl-acceptSolid", "chk-acceptSolid"]
+    ].forEach(([key, lblId, chkId]) => {
+      document.getElementById(chkId).checked = !!state.threshold[key];
+      document.getElementById(lblId).classList.toggle("checked", !!state.threshold[key]);
+    });
+    document.getElementById("chk-openOnlyGlobal").checked = state.openOnly;
+  }
+
+  /* TAB 1: Proof Outline */
+  function populateSectionSelect() {
+    const sel = document.getElementById("map-section");
+    sel.innerHTML = `<option value="all">All sections</option>`;
+    DATA.sections.forEach((s) => {
+      if (s.node_count > 0) {
+        const opt = document.createElement("option");
+        opt.value = String(s.num);
+        opt.textContent = `Section ${s.num}: ${s.title} (${s.node_count})`;
+        sel.appendChild(opt);
+      }
+    });
+  }
+
+  function renderAttentionStrip() {
+    const strip = document.getElementById("attention-strip");
+    const flagged = DATA.nodes.filter((n) => n.trust_bucket === "needs_bridge" || n.trust_bucket === "minor_slip");
+    if (flagged.length === 0) {
+      const leanCount = DATA.nodes.filter((n) => n.lean_status !== "none").length;
+      const solidOnlyCount = DATA.stats.bucket_counts.audited_solid || 0;
+      strip.className = "v22-banner";
+      strip.innerHTML = `
+        <span><strong>Version 22 (3 Dec 2026)</strong> — all 22 referee items from v21 resolved · ${leanCount} results backed by Lean 4 · ${solidOnlyCount} audited solid across independent AI referee passes.</span>
+      `;
+      return;
+    }
+    strip.className = "attention-strip";
+    flagged.sort((a, b) => (a.trust_bucket === "needs_bridge" ? 0 : 1) - (b.trust_bucket === "needs_bridge" ? 0 : 1));
+    strip.innerHTML = `
+      <div class="attention-head">
+        <span>Items flagged for author polish (${flagged.length} of ${DATA.nodes.length} results)</span>
+        <span class="sub">No fatal mathematical flaws found across the manuscript — click any item to read the specific note</span>
+      </div>
+      <div class="attention-links">
+        ${flagged.map((n) => `
+          <button type="button" class="attn-chip" data-jump-node="${esc(n.id)}">
+            <span class="dot" style="background:${BUCKET_META[n.trust_bucket].color}"></span>
+            <strong>${esc(n.label)}</strong>
+            <span class="kind">${esc(BUCKET_META[n.trust_bucket].short)}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+    strip.querySelectorAll("[data-jump-node]").forEach((btn) => {
+      btn.addEventListener("click", () => openInspector(btn.dataset.jumpNode, true));
+    });
+  }
+
+  function renderOutline(evalRes) {
+    renderAttentionStrip();
+    const { nodeEval } = evalRes;
+    const container = document.getElementById("outline-sections");
+    const q = state.outline.search.trim().toLowerCase();
+    const secFilter = state.outline.section;
+    const bucketFilter = state.outline.bucket;
+
+    container.innerHTML = "";
+    let totalVisible = 0;
+
+    DATA.sections.filter((s) => s.num !== null).forEach((sec) => {
+      if (secFilter !== "all" && String(sec.num) !== secFilter) return;
+      const secNodes = DATA.nodes.filter((n) => n.section_num === sec.num);
+
+      if (secNodes.length === 0) {
+        if (!q && bucketFilter === "all" && !state.openOnly && secFilter === "all") {
+          const group = document.createElement("div");
+          group.className = "sec-group";
+          group.innerHTML = `
+            <div class="sec-header">
+              <h3 class="sec-title"><span class="sec-num">§${sec.num}</span>${esc(sec.title)}</h3>
+              <span class="sec-meta">Narrative / proof prose section</span>
+            </div>
+          `;
+          container.appendChild(group);
+        }
+        return;
+      }
+
+      const filtered = secNodes.filter((n) => {
+        if (bucketFilter !== "all" && n.trust_bucket !== bucketFilter) return false;
+        if (state.openOnly && nodeEval[n.id].accepted) return false;
+        if (q) {
+          const hay = [
+            n.id, n.label, n.title, n.section_title, n.statement_body,
+            n.audit.summary, ...(n.cites || []).map((c) => c.key)
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) return;
+      totalVisible += filtered.length;
+
+      const group = document.createElement("div");
+      group.className = "sec-group";
+      const covCount = secNodes.filter((n) => nodeEval[n.id].accepted).length;
+      group.innerHTML = `
+        <div class="sec-header">
+          <h3 class="sec-title"><span class="sec-num">§${sec.num}</span>${esc(sec.title)}</h3>
+          <span class="sec-meta">${covCount} of ${secNodes.length} covered under current rules</span>
+        </div>
+      `;
+
+      const grid = document.createElement("div");
+      grid.className = "outline-grid";
+
+      filtered.forEach((n) => {
+        const ev = nodeEval[n.id];
+        const card = document.createElement("article");
+        card.className = `result-card bucket-${n.trust_bucket}` + (ev.accepted ? " is-covered" : "");
+
+        const citeCount = new Set((n.cites || []).map((c) => c.key)).size;
+        const linkBits = [];
+        if (n.dep_nodes.length) linkBits.push(`uses ${n.dep_nodes.length}`);
+        if (n.dependents.length) linkBits.push(`used by ${n.dependents.length}`);
+        if (citeCount) linkBits.push(`${citeCount} ref${citeCount > 1 ? "s" : ""}`);
+
+        let flagHtml = "";
+        if (n.trust_bucket === "needs_bridge" && n.audit.confirmed_issues.length) {
+          flagHtml = `<div class="rc-flag">${esc(truncate(n.audit.confirmed_issues[0], 125))}</div>`;
+        } else if (n.trust_bucket === "minor_slip" && n.audit.confirmed_issues.length) {
+          flagHtml = `<div class="rc-flag slip">${esc(truncate(n.audit.confirmed_issues[0], 125))}</div>`;
+        } else if (ev.blockedByCites.length) {
+          const tags = ev.blockedByCites.map((k) => "[" + (citeByKey[k] ? citeByKey[k].tag : k) + "]").join(", ");
+          flagHtml = `<div class="rc-flag slip">Cites reference outside current rules: ${esc(tags)}</div>`;
+        } else if (ev.blockedByDeps.length && ev.intrinsic) {
+          flagHtml = `<div class="rc-flag slip">Depends on ${ev.blockedByDeps.length} open upstream result${ev.blockedByDeps.length > 1 ? "s" : ""}</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="rc-top">
+            <span class="rc-label">${esc(n.label)}</span>
+            <span class="rc-status st-${n.trust_bucket}">
+              <span class="dot" style="background:${BUCKET_META[n.trust_bucket].color}"></span>
+              ${esc(BUCKET_META[n.trust_bucket].short)}
+            </span>
+          </div>
+          ${n.title ? `<div class="rc-title">${esc(n.title)}</div>` : ""}
+          ${flagHtml}
+          <div class="rc-foot">
+            <span>${linkBits.length ? linkBits.join(" · ") : "Standalone statement"}</span>
+            ${ev.accepted ? `<span class="rc-covered-note">Covered</span>` : `<span>Open</span>`}
+          </div>
+        `;
+
+        card.addEventListener("click", () => openInspector(n.id, true));
+        grid.appendChild(card);
+      });
+
+      group.appendChild(grid);
+      container.appendChild(group);
+    });
+
+    if (totalVisible === 0) {
+      container.innerHTML = `<div class="empty-state">No results match the current filter.</div>`;
+    } else {
+      typesetMath(container);
+    }
+  }
+
+  /* TAB 2: Top-to-Bottom Layered Dependency Graph */
+  let graphPos = Object.create(null);
+  let graphNodeEls = Object.create(null);
+  let graphEdgeItems = [];
+  let graphVisibleSet = new Set();
+  let graphLastStats = { nodeCount: 0, totalEdges: 0, trEdges: 0 };
+
+  function getGraphNodeSet() {
+    if (state.graph.isolatedId && nodeById[state.graph.isolatedId]) {
+      const nb = getNeighborhood(state.graph.isolatedId);
+      const set = new Set([state.graph.isolatedId]);
+      nb.upTrans.forEach((id) => set.add(id));
+      nb.downTrans.forEach((id) => set.add(id));
+      return set;
+    }
+
+    const p = state.graph.preset;
+    if (p === "all") return new Set(DATA.nodes.map((n) => n.id));
+    if (p === "spine") {
+      const roots = ["thmA", "thmB", "thmC", "thmD", "thmE", "pl", "thm:ep-final"];
+      const anc = getAncestors(roots);
+      const set = new Set();
+      anc.forEach((id) => {
+        if (nodeById[id] && nodeById[id].env !== "remark") set.add(id);
+      });
+      return set;
+    }
+    if (p === "ab") return getAncestors(["thmA", "thmB"]);
+    if (p === "c") return getAncestors(["thmC"]);
+    if (p === "d") return getAncestors(["thmD"]);
+    if (p === "epstein") return getAncestors(["thm:ep-final"]);
+    if (p === "lean") {
+      const leanIds = DATA.nodes.filter((n) => n.lean_status !== "none").map((n) => n.id);
+      return getDescendants(leanIds);
+    }
+    return new Set(DATA.nodes.map((n) => n.id));
+  }
+
+  /* Compute transitive reduction of the visible subgraph:
+     edge u -> v is in TR iff there is no directed path u -> ... -> v of length >= 2 inside idSet */
+  function computeTransitiveReduction(nodes, idSet) {
+    const adj = Object.create(null);
+    nodes.forEach((n) => { adj[n.id] = []; });
+    const allEdges = [];
+    nodes.forEach((tgt) => {
+      tgt.dep_nodes.forEach((srcId) => {
+        if (idSet.has(srcId) && srcId !== tgt.id) {
+          adj[srcId].push(tgt.id);
+          allEdges.push({ src: srcId, tgt: tgt.id });
+        }
+      });
+    });
+
+    const trSet = new Set();
+    allEdges.forEach(({ src, tgt }) => {
+      const q = [];
+      const seen = new Set();
+      adj[src].forEach((nxt) => {
+        if (nxt !== tgt && !seen.has(nxt)) {
+          seen.add(nxt);
+          q.push(nxt);
+        }
+      });
+      let redundant = false;
+      while (q.length) {
+        const cur = q.shift();
+        if (cur === tgt) { redundant = true; break; }
+        const nxts = adj[cur] || [];
+        for (let i = 0; i < nxts.length; i++) {
+          const w = nxts[i];
+          if (!seen.has(w)) {
+            seen.add(w);
+            q.push(w);
+          }
+        }
+      }
+      if (!redundant) trSet.add(src + "->" + tgt);
+    });
+    return { allEdges, trSet };
+  }
+
+  /* Split a dense section layer into clean topological sub-rows (max 5 cards per row) */
+  function splitBandIntoSubrows(bandNodes, maxPerRow) {
+    if (bandNodes.length <= maxPerRow) return [bandNodes.slice()];
+    const bSet = new Set(bandNodes.map((n) => n.id));
+    const depth = Object.create(null);
+
+    function getDepth(id, stack) {
+      if (depth[id] !== undefined) return depth[id];
+      if (stack.has(id)) return 0;
+      stack.add(id);
+      const preds = (nodeById[id].dep_nodes || []).filter((d) => bSet.has(d) && d !== id);
+      let d = 0;
+      preds.forEach((p) => { d = Math.max(d, 1 + getDepth(p, stack)); });
+      stack.delete(id);
+      depth[id] = d;
+      return d;
+    }
+
+    bandNodes.forEach((n) => getDepth(n.id, new Set()));
+
+    const byD = Object.create(null);
+    bandNodes.forEach((n) => {
+      const d = depth[n.id];
+      if (!byD[d]) byD[d] = [];
+      byD[d].push(n);
+    });
+
+    const rawRows = [];
+    Object.keys(byD).map(Number).sort((a, b) => a - b).forEach((d) => {
+      let arr = byD[d].slice();
+      while (arr.length > maxPerRow) {
+        rawRows.push(arr.slice(0, maxPerRow));
+        arr = arr.slice(maxPerRow);
+      }
+      if (arr.length) rawRows.push(arr);
+    });
+
+    const targetRows = Math.ceil(bandNodes.length / maxPerRow);
+    while (rawRows.length > targetRows) {
+      let bestIdx = -1;
+      let bestCross = Infinity;
+      let bestLen = Infinity;
+      for (let i = 0; i < rawRows.length - 1; i++) {
+        const combLen = rawRows[i].length + rawRows[i + 1].length;
+        if (combLen <= maxPerRow) {
+          const setI = new Set(rawRows[i].map((n) => n.id));
+          let cross = 0;
+          rawRows[i + 1].forEach((n) => {
+            n.dep_nodes.forEach((d) => { if (setI.has(d)) cross++; });
+          });
+          if (cross < bestCross || (cross === bestCross && combLen < bestLen)) {
+            bestCross = cross;
+            bestLen = combLen;
+            bestIdx = i;
+          }
+        }
+      }
+      if (bestIdx < 0) break;
+      rawRows[bestIdx] = rawRows[bestIdx].concat(rawRows[bestIdx + 1]);
+      rawRows.splice(bestIdx + 1, 1);
+    }
+    return rawRows;
+  }
+
+  /* Barycenter ordering across rows to cut edge crossings while keeping Main Theorems in A-E order */
+  function orderRowsByBarycenter(rowObjs, trSet) {
+    const trPreds = Object.create(null);
+    const trSuccs = Object.create(null);
+    trSet.forEach((key) => {
+      const sep = key.indexOf("->");
+      const u = key.slice(0, sep);
+      const v = key.slice(sep + 2);
+      if (!trPreds[v]) trPreds[v] = [];
+      if (!trSuccs[u]) trSuccs[u] = [];
+      trPreds[v].push(u);
+      trSuccs[u].push(v);
+    });
+
+    function buildCoords() {
+      const xOf = Object.create(null);
+      const rowOf = Object.create(null);
+      rowObjs.forEach((ro, ri) => {
+        const len = ro.nodes.length;
+        ro.nodes.forEach((n, ci) => {
+          rowOf[n.id] = ri;
+          xOf[n.id] = (ci + 0.5) / Math.max(1, len);
+        });
+      });
+      return { xOf, rowOf };
+    }
+
+    for (let sweep = 0; sweep < 3; sweep++) {
+      // Top-down pass
+      let { xOf, rowOf } = buildCoords();
+      for (let ri = 1; ri < rowObjs.length; ri++) {
+        if (rowObjs[ri].layerKey === "main") continue;
+        rowObjs[ri].nodes.sort((a, b) => {
+          function score(n) {
+            const preds = (trPreds[n.id] || []).filter((d) => xOf[d] !== undefined && rowOf[d] < ri);
+            if (!preds.length) return xOf[n.id];
+            let num = 0, den = 0;
+            preds.forEach((d) => {
+              const w = 1 / Math.max(1, ri - rowOf[d]);
+              num += xOf[d] * w;
+              den += w;
+            });
+            return num / den;
+          }
+          const diff = score(a) - score(b);
+          return Math.abs(diff) > 1e-6 ? diff : a.index - b.index;
+        });
+        ({ xOf, rowOf } = buildCoords());
+      }
+
+      // Bottom-up pass
+      ({ xOf, rowOf } = buildCoords());
+      for (let ri = rowObjs.length - 2; ri >= 0; ri--) {
+        if (rowObjs[ri].layerKey === "main") continue;
+        rowObjs[ri].nodes.sort((a, b) => {
+          function score(n) {
+            const succs = (trSuccs[n.id] || []).filter((d) => xOf[d] !== undefined && rowOf[d] > ri);
+            const preds = (trPreds[n.id] || []).filter((d) => xOf[d] !== undefined && rowOf[d] < ri);
+            if (!succs.length && !preds.length) return xOf[n.id];
+            let num = 0, den = 0;
+            succs.forEach((d) => {
+              const w = 1.2 / Math.max(1, rowOf[d] - ri);
+              num += xOf[d] * w;
+              den += w;
+            });
+            preds.forEach((d) => {
+              const w = 0.8 / Math.max(1, ri - rowOf[d]);
+              num += xOf[d] * w;
+              den += w;
+            });
+            return num / den;
+          }
+          const diff = score(a) - score(b);
+          return Math.abs(diff) > 1e-6 ? diff : a.index - b.index;
+        });
+        ({ xOf, rowOf } = buildCoords());
+      }
+    }
+  }
+
+  function updateGraphStatsBadge() {
+    const el = document.getElementById("graph-stats-badge");
+    if (!el) return;
+    const { nodeCount, totalEdges, trEdges } = graphLastStats;
+    const hidden = totalEdges - trEdges;
+    if (state.graph.showShortcuts || hidden <= 0) {
+      el.textContent = `${nodeCount} results · ${totalEdges} edges`;
+    } else {
+      el.textContent = `${nodeCount} results · ${trEdges} direct edges (${hidden} shortcuts hidden)`;
+    }
+  }
+
+  function applyGraphZoom(nextScale, anchorClientX, anchorClientY) {
+    const scrollEl = document.getElementById("graph-scroll");
+    const svg = document.getElementById("graph-svg");
+    if (!scrollEl || !svg) return;
+
+    const clamped = Math.min(1.85, Math.max(0.32, nextScale));
+    const oldScale = state.graph.scale || 1;
+
+    let anchorXRatio = null;
+    let anchorYRatio = null;
+    let relX = 0;
+    let relY = 0;
+    if (anchorClientX !== undefined && anchorClientY !== undefined) {
+      const sRect = scrollEl.getBoundingClientRect();
+      relX = anchorClientX - sRect.left;
+      relY = anchorClientY - sRect.top;
+      const svgRect = svg.getBoundingClientRect();
+      if (svgRect.width > 0 && svgRect.height > 0) {
+        anchorXRatio = (anchorClientX - svgRect.left) / svgRect.width;
+        anchorYRatio = (anchorClientY - svgRect.top) / svgRect.height;
+      }
+    }
+
+    state.graph.scale = clamped;
+    const w = Math.round(state.graph.contentW * clamped);
+    const h = Math.round(state.graph.contentH * clamped);
+    svg.setAttribute("viewBox", `0 0 ${state.graph.contentW} ${state.graph.contentH}`);
+    svg.setAttribute("width", String(w));
+    svg.setAttribute("height", String(h));
+
+    document.getElementById("zoom-pct").textContent = `${Math.round(clamped * 100)}%`;
+    document.getElementById("zoom-100").classList.toggle("active", state.graph.viewMode === "readable");
+    document.getElementById("zoom-fit").classList.toggle("active", state.graph.viewMode === "fit");
+
+    if (anchorXRatio !== null && oldScale !== clamped) {
+      const newLeft = svg.offsetLeft + anchorXRatio * w - relX;
+      const newTop = svg.offsetTop + anchorYRatio * h - relY;
+      scrollEl.scrollLeft = Math.max(0, newLeft);
+      scrollEl.scrollTop = Math.max(0, newTop);
+    }
+  }
+
+  function setGraphReadableMode(resetScroll) {
+    const scrollEl = document.getElementById("graph-scroll");
+    if (!scrollEl) return;
+    const vw = scrollEl.clientWidth || 1180;
+    const s = Math.min(1.0, Math.max(0.65, (vw - 24) / Math.max(300, state.graph.contentW)));
+    state.graph.viewMode = "readable";
+    state.graph.hasInitialized = true;
+    applyGraphZoom(s);
+    if (resetScroll) {
+      scrollEl.scrollLeft = 0;
+      scrollEl.scrollTop = 0;
+    }
+  }
+
+  function setGraphFitMode() {
+    const scrollEl = document.getElementById("graph-scroll");
+    if (!scrollEl) return;
+    const vw = scrollEl.clientWidth || 1180;
+    const vh = scrollEl.clientHeight || 580;
+    const s = Math.min(1.0, Math.max(0.32, Math.min((vw - 24) / state.graph.contentW, (vh - 24) / state.graph.contentH)));
+    state.graph.viewMode = "fit";
+    state.graph.hasInitialized = true;
+    applyGraphZoom(s);
+    scrollEl.scrollLeft = 0;
+    scrollEl.scrollTop = 0;
+  }
+
+  function scrollToGraphNode(nodeId, smooth) {
+    const p = graphPos[nodeId];
+    const scrollEl = document.getElementById("graph-scroll");
+    const svg = document.getElementById("graph-svg");
+    if (!p || !scrollEl || !svg) return;
+    const s = state.graph.scale || 1;
+    const cx = svg.offsetLeft + (p.x + p.w * 0.5) * s;
+    const cy = svg.offsetTop + (p.y + p.h * 0.5) * s;
+    const targetLeft = Math.max(0, cx - scrollEl.clientWidth * 0.5);
+    const targetTop = Math.max(0, cy - scrollEl.clientHeight * 0.5);
+    scrollEl.scrollTo({
+      left: targetLeft,
+      top: targetTop,
+      behavior: smooth ? "smooth" : "auto"
+    });
+  }
+
+  function applyGraphHighlight() {
+    const focusId = state.graph.selectedId || state.graph.hoveredId;
+    const nb = getNeighborhood(focusId);
+    const edgeBgLayer = document.getElementById("graph-edges-bg");
+    const edgeFgLayer = document.getElementById("graph-edges-fg");
+    const showAllShortcuts = !!state.graph.showShortcuts;
+
+    Object.keys(graphNodeEls).forEach((id) => {
+      const ng = graphNodeEls[id];
+      ng.classList.remove("selected", "up", "down", "dim");
+      if (focusId) {
+        if (id === focusId) ng.classList.add("selected");
+        else if (nb.upTrans.has(id)) ng.classList.add("up");
+        else if (nb.downTrans.has(id)) ng.classList.add("down");
+        else ng.classList.add("dim");
+      }
+    });
+
+    graphEdgeItems.forEach((item) => {
+      const { el, src, tgt, isTR } = item;
+      let kind = "muted";
+      if (focusId) {
+        if (tgt === focusId && nb.upDirect.has(src)) kind = "up-direct";
+        else if (nb.upTrans.has(tgt) && nb.upTrans.has(src)) kind = "up-trans";
+        else if (src === focusId && nb.downDirect.has(tgt)) kind = "down-direct";
+        else if (nb.downTrans.has(src) && nb.downTrans.has(tgt)) kind = "down-trans";
+        else kind = "hidden";
+      } else if (!isTR && !showAllShortcuts) {
+        kind = "hidden";
+      }
+
+      if (kind === "hidden") {
+        el.style.display = "none";
+        return;
+      }
+      el.style.display = "";
+
+      if (kind === "muted") {
+        el.setAttribute("stroke", "#C7C1B4");
+        el.setAttribute("stroke-width", "1.1");
+        el.setAttribute("stroke-opacity", isTR ? "0.48" : "0.26");
+        el.removeAttribute("stroke-dasharray");
+        el.setAttribute("marker-end", "url(#g-arr-muted)");
+        if (edgeBgLayer && el.parentNode !== edgeBgLayer) edgeBgLayer.appendChild(el);
+      } else if (kind === "up-direct") {
+        el.setAttribute("stroke", "#28598A");
+        el.setAttribute("stroke-width", "2.2");
+        el.setAttribute("stroke-opacity", "0.95");
+        el.removeAttribute("stroke-dasharray");
+        el.setAttribute("marker-end", "url(#g-arr-up)");
+        if (edgeFgLayer && el.parentNode !== edgeFgLayer) edgeFgLayer.appendChild(el);
+      } else if (kind === "up-trans") {
+        el.setAttribute("stroke", "#28598A");
+        el.setAttribute("stroke-width", "1.4");
+        el.setAttribute("stroke-opacity", "0.52");
+        el.setAttribute("stroke-dasharray", "4 3");
+        el.setAttribute("marker-end", "url(#g-arr-up)");
+        if (edgeFgLayer && el.parentNode !== edgeFgLayer) edgeFgLayer.appendChild(el);
+      } else if (kind === "down-direct") {
+        el.setAttribute("stroke", "#A03B26");
+        el.setAttribute("stroke-width", "2.2");
+        el.setAttribute("stroke-opacity", "0.95");
+        el.removeAttribute("stroke-dasharray");
+        el.setAttribute("marker-end", "url(#g-arr-down)");
+        if (edgeFgLayer && el.parentNode !== edgeFgLayer) edgeFgLayer.appendChild(el);
+      } else if (kind === "down-trans") {
+        el.setAttribute("stroke", "#A03B26");
+        el.setAttribute("stroke-width", "1.4");
+        el.setAttribute("stroke-opacity", "0.52");
+        el.setAttribute("stroke-dasharray", "4 3");
+        el.setAttribute("marker-end", "url(#g-arr-down)");
+        if (edgeFgLayer && el.parentNode !== edgeFgLayer) edgeFgLayer.appendChild(el);
+      }
+    });
+  }
+
+  function renderGraph(evalRes, refit) {
+    const gRoot = document.getElementById("graph-root");
+    if (!gRoot) return;
+    const { nodeEval } = evalRes;
+    const NS = "http://www.w3.org/2000/svg";
+
+    document.getElementById("graph-clear-iso").style.display = state.graph.isolatedId ? "inline-block" : "none";
+
+    const idSet = getGraphNodeSet();
+    graphVisibleSet = idSet;
+    const nodes = DATA.nodes.filter((n) => idSet.has(n.id));
+
+    if (state.graph.selectedId && !idSet.has(state.graph.selectedId)) {
+      state.graph.selectedId = null;
+    }
+
+    const { allEdges, trSet } = computeTransitiveReduction(nodes, idSet);
+    graphLastStats = { nodeCount: nodes.length, totalEdges: allEdges.length, trEdges: trSet.size };
+    updateGraphStatsBadge();
+
+    // Group into top-to-bottom proof layers
+    const byLayer = Object.create(null);
+    GRAPH_LAYERS.forEach((l) => { byLayer[l.key] = []; });
+    nodes.forEach((n) => {
+      const lk = graphLayerKey(n);
+      if (!byLayer[lk]) byLayer[lk] = [];
+      byLayer[lk].push(n);
+    });
+
+    // Keep Main Theorems in canonical A-E order
+    if (byLayer.main && byLayer.main.length > 1) {
+      const mainOrder = { thmA: 0, thmB: 1, thmC: 2, thmD: 3, thmE: 4 };
+      byLayer.main.sort((a, b) => (mainOrder[a.id] ?? 9) - (mainOrder[b.id] ?? 9));
+    }
+
+    const NODE_W = 204;
+    const NODE_H = 58;
+    const COL_GAP = 20;
+    const MAX_PER_ROW = 5;
+    const BAND_HEADER_H = 26;
+    const SUBROW_GAP = 20;
+    const BAND_GAP = 54;
+    const PAD_X = 24;
+    const PAD_TOP = 16;
+    const PAD_BOTTOM = 24;
+
+    const activeLayers = GRAPH_LAYERS.filter((l) => byLayer[l.key] && byLayer[l.key].length > 0);
+    const bandLayouts = [];
+    const globalRows = [];
+
+    activeLayers.forEach((layer) => {
+      const subrows = splitBandIntoSubrows(byLayer[layer.key], MAX_PER_ROW);
+      const bRows = subrows.map((sr) => {
+        const ro = { layerKey: layer.key, nodes: sr };
+        globalRows.push(ro);
+        return ro;
+      });
+      bandLayouts.push({ layer, rows: bRows, count: byLayer[layer.key].length });
+    });
+
+    orderRowsByBarycenter(globalRows, trSet);
+
+    // Compute exact coordinates (width tuned <= 1160px for crisp 100% laptop reading)
+    let maxRowCards = 1;
+    globalRows.forEach((ro) => { maxRowCards = Math.max(maxRowCards, ro.nodes.length); });
+    const naturalW = PAD_X * 2 + maxRowCards * NODE_W + (maxRowCards - 1) * COL_GAP;
+    const totalW = Math.max(760, naturalW);
+
+    graphPos = Object.create(null);
+    let curY = PAD_TOP;
+    let globalRowIdx = 0;
+
+    bandLayouts.forEach((bl) => {
+      bl.topY = curY;
+      const cardsStartY = curY + BAND_HEADER_H;
+      bl.rows.forEach((ro, sri) => {
+        const k = ro.nodes.length;
+        const rowW = k * NODE_W + (k - 1) * COL_GAP;
+        const startX = (totalW - rowW) / 2;
+        const y = cardsStartY + sri * (NODE_H + SUBROW_GAP);
+        ro.nodes.forEach((n, ci) => {
+          graphPos[n.id] = {
+            x: Math.round(startX + ci * (NODE_W + COL_GAP)),
+            y: Math.round(y),
+            w: NODE_W,
+            h: NODE_H,
+            rowIndex: globalRowIdx,
+            colIndex: ci
+          };
+        });
+        globalRowIdx++;
+      });
+      bl.bottomY = cardsStartY + bl.rows.length * NODE_H + (bl.rows.length - 1) * SUBROW_GAP;
+      curY = bl.bottomY + BAND_GAP;
+    });
+
+    const totalH = Math.max(260, curY - BAND_GAP + PAD_BOTTOM);
+    state.graph.contentW = totalW;
+    state.graph.contentH = totalH;
+
+    const isLeanPreset = state.graph.preset === "lean" && !state.graph.isolatedId;
+
+    gRoot.innerHTML = "";
+    const bandLayer = document.createElementNS(NS, "g");
+    const edgeBgLayer = document.createElementNS(NS, "g");
+    edgeBgLayer.setAttribute("id", "graph-edges-bg");
+    const edgeFgLayer = document.createElementNS(NS, "g");
+    edgeFgLayer.setAttribute("id", "graph-edges-fg");
+    const nodeLayer = document.createElementNS(NS, "g");
+
+    // Quiet Tufte band headers & climax shading
+    bandLayouts.forEach((bl, bi) => {
+      const c = bl.layer;
+      if (c.climax) {
+        const rect = document.createElementNS(NS, "rect");
+        rect.setAttribute("x", "12");
+        rect.setAttribute("y", String(bl.topY - 8));
+        rect.setAttribute("width", String(totalW - 24));
+        rect.setAttribute("height", String(bl.bottomY - bl.topY + 20));
+        rect.setAttribute("rx", "6");
+        rect.setAttribute("fill", c.climax === "main" ? "#F4F8F6" : "#F8F6F1");
+        rect.setAttribute("stroke", c.climax === "main" ? "#D5E4DE" : "#E7E1D5");
+        rect.setAttribute("stroke-width", "1");
+        bandLayer.appendChild(rect);
+      } else if (bi > 0) {
+        const rule = document.createElementNS(NS, "line");
+        rule.setAttribute("x1", String(PAD_X));
+        rule.setAttribute("y1", String(bl.topY - 10));
+        rule.setAttribute("x2", String(totalW - PAD_X));
+        rule.setAttribute("y2", String(bl.topY - 10));
+        rule.setAttribute("stroke", "#EAE5DA");
+        rule.setAttribute("stroke-width", "1");
+        bandLayer.appendChild(rule);
+      }
+
+      const t1 = document.createElementNS(NS, "text");
+      t1.setAttribute("x", String(PAD_X));
+      t1.setAttribute("y", String(bl.topY + 12));
+      t1.setAttribute("class", "g-band-label" + (c.climax === "main" ? " climax" : ""));
+      t1.textContent = c.title;
+      bandLayer.appendChild(t1);
+
+      const t2 = document.createElementNS(NS, "text");
+      t2.setAttribute("x", String(totalW - PAD_X));
+      t2.setAttribute("y", String(bl.topY + 12));
+      t2.setAttribute("text-anchor", "end");
+      t2.setAttribute("class", "g-band-sub");
+      t2.textContent = `${c.sub} · ${bl.count} result${bl.count === 1 ? "" : "s"}`;
+      bandLayer.appendChild(t2);
+    });
+
+    // Compute clean spread ports for downward edges so arrowheads don't pile up
+    const outDownMap = Object.create(null);
+    const inDownMap = Object.create(null);
+    allEdges.forEach((e) => {
+      const sp = graphPos[e.src];
+      const tp = graphPos[e.tgt];
+      if (!sp || !tp) return;
+      if (sp.y + sp.h < tp.y) {
+        if (!outDownMap[e.src]) outDownMap[e.src] = [];
+        if (!inDownMap[e.tgt]) inDownMap[e.tgt] = [];
+        outDownMap[e.src].push(e.tgt);
+        inDownMap[e.tgt].push(e.src);
+      }
+    });
+    Object.keys(outDownMap).forEach((s) => {
+      outDownMap[s].sort((a, b) => graphPos[a].x - graphPos[b].x);
+    });
+    Object.keys(inDownMap).forEach((t) => {
+      inDownMap[t].sort((a, b) => graphPos[a].x - graphPos[b].x);
+    });
+
+    function portX(box, list, itemId) {
+      if (!list || list.length <= 1) return box.x + box.w * 0.5;
+      const idx = list.indexOf(itemId);
+      const frac = 0.24 + (0.52 * idx) / (list.length - 1);
+      return box.x + box.w * frac;
+    }
+
+    // Build edge paths
+    graphEdgeItems = [];
+    allEdges.forEach(({ src, tgt }) => {
+      const sp = graphPos[src];
+      const tp = graphPos[tgt];
+      if (!sp || !tp) return;
+      const isTR = trSet.has(src + "->" + tgt);
+
+      let d;
+      if (sp.y + sp.h < tp.y) {
+        // Normal top-to-bottom edge
+        const x1 = portX(sp, outDownMap[src], tgt);
+        const y1 = sp.y + sp.h;
+        const x2 = portX(tp, inDownMap[tgt], src);
+        const y2 = tp.y;
+        const dy = y2 - y1;
+        const rowSpan = tp.rowIndex - sp.rowIndex;
+        if (rowSpan >= 2 && Math.abs(x2 - x1) < 28) {
+          const bow = (sp.x + sp.w * 0.5 < totalW * 0.5) ? -36 : 36;
+          d = `M ${x1.toFixed(1)} ${y1} C ${(x1 + bow).toFixed(1)} ${(y1 + dy * 0.32).toFixed(1)}, ${(x2 + bow).toFixed(1)} ${(y2 - dy * 0.32).toFixed(1)}, ${x2.toFixed(1)} ${y2}`;
+        } else {
+          const ctrl = Math.min(dy * 0.48, Math.max(20, dy * 0.42));
+          d = `M ${x1.toFixed(1)} ${y1} C ${x1.toFixed(1)} ${(y1 + ctrl).toFixed(1)}, ${x2.toFixed(1)} ${(y2 - ctrl).toFixed(1)}, ${x2.toFixed(1)} ${y2}`;
+        }
+      } else if (sp.rowIndex === tp.rowIndex) {
+        // Same-row edge
+        if (Math.abs(sp.colIndex - tp.colIndex) === 1) {
+          if (sp.x < tp.x) {
+            d = `M ${sp.x + sp.w} ${sp.y + sp.h * 0.5} L ${tp.x} ${tp.y + tp.h * 0.5}`;
+          } else {
+            d = `M ${sp.x} ${sp.y + sp.h * 0.5} L ${tp.x + tp.w} ${tp.y + tp.h * 0.5}`;
+          }
+        } else {
+          const x1 = sp.x + sp.w * 0.5;
+          const y1 = sp.y + sp.h;
+          const x2 = tp.x + tp.w * 0.5;
+          const y2 = tp.y + tp.h;
+          const dip = Math.min(28, 14 + Math.abs(x2 - x1) * 0.03);
+          d = `M ${x1.toFixed(1)} ${y1} C ${x1.toFixed(1)} ${(y1 + dip).toFixed(1)}, ${x2.toFixed(1)} ${(y2 + dip).toFixed(1)}, ${x2.toFixed(1)} ${y2}`;
+        }
+      } else {
+        // Rare upward back-reference edge (remarks)
+        const x1 = sp.x + sp.w;
+        const y1 = sp.y + sp.h * 0.5;
+        const x2 = tp.x + tp.w;
+        const y2 = tp.y + tp.h * 0.5;
+        const gutter = totalW - 8;
+        d = `M ${x1} ${y1} C ${gutter} ${y1}, ${gutter} ${y2}, ${x2} ${y2}`;
+      }
+
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      edgeBgLayer.appendChild(path);
+      graphEdgeItems.push({ el: path, src, tgt, isTR });
+    });
+
+    // Build nodes
+    graphNodeEls = Object.create(null);
+    nodes.forEach((n) => {
+      const p = graphPos[n.id];
+      const ev = nodeEval[n.id];
+      const meta = BUCKET_META[n.trust_bucket];
+
+      const ng = document.createElementNS(NS, "g");
+      let cls = "g-node";
+      if (ev.accepted) cls += " covered";
+      if (n.section_num === 1 || n.id === "pl" || n.id === "thm:ep-final") cls += " climax-node";
+      if (isLeanPreset && n.lean_status !== "none") {
+        cls += " lean-focus";
+        if (n.lean_status !== "proved_lean") cls += " iface-focus";
+      }
+      ng.setAttribute("class", cls);
+      ng.setAttribute("transform", `translate(${p.x}, ${p.y})`);
+
+      const tip = document.createElementNS(NS, "title");
+      tip.textContent = plainMath(n.label + (n.title ? " — " + n.title : ""));
+      ng.appendChild(tip);
+
+      const box = document.createElementNS(NS, "rect");
+      box.setAttribute("class", "g-box");
+      box.setAttribute("width", String(p.w));
+      box.setAttribute("height", String(p.h));
+      box.setAttribute("rx", "4");
+      ng.appendChild(box);
+
+      const stripe = document.createElementNS(NS, "rect");
+      stripe.setAttribute("x", "0");
+      stripe.setAttribute("y", "0");
+      stripe.setAttribute("width", "4");
+      stripe.setAttribute("height", String(p.h));
+      stripe.setAttribute("rx", "2");
+      stripe.setAttribute("fill", meta.color);
+      ng.appendChild(stripe);
+
+      const lbl = document.createElementNS(NS, "text");
+      lbl.setAttribute("x", "11");
+      lbl.setAttribute("y", "19");
+      lbl.setAttribute("class", "g-node-label");
+      lbl.textContent = plainMath(n.label);
+      ng.appendChild(lbl);
+
+      const st = document.createElementNS(NS, "text");
+      st.setAttribute("x", String(p.w - 8));
+      st.setAttribute("y", "19");
+      st.setAttribute("text-anchor", "end");
+      st.setAttribute("class", "g-node-status");
+      st.setAttribute("fill", meta.color);
+      st.textContent = SVG_STATUS_SHORT[n.trust_bucket] || meta.short;
+      ng.appendChild(st);
+
+      const sub = document.createElementNS(NS, "text");
+      sub.setAttribute("x", "11");
+      sub.setAttribute("y", "36");
+      sub.setAttribute("class", "g-node-title");
+      sub.textContent = truncate(plainMath(n.title || n.section_title), 29);
+      ng.appendChild(sub);
+
+      const foot = document.createElementNS(NS, "text");
+      foot.setAttribute("x", "11");
+      foot.setAttribute("y", "50");
+      foot.setAttribute("class", "g-node-foot");
+      foot.textContent = `uses ${n.dep_nodes.length} · used by ${n.dependents.length}`;
+      ng.appendChild(foot);
+
+      ng.addEventListener("mouseenter", () => {
+        if (!state.graph.selectedId) {
+          state.graph.hoveredId = n.id;
+          applyGraphHighlight();
+        }
+      });
+      ng.addEventListener("mouseleave", () => {
+        if (!state.graph.selectedId && state.graph.hoveredId === n.id) {
+          state.graph.hoveredId = null;
+          applyGraphHighlight();
+        }
+      });
+      ng.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (state.graph.selectedId && state.graph.selectedId !== n.id) {
+          state.graph.walkHistory.push(state.graph.selectedId);
+        }
+        state.graph.selectedId = n.id;
+        state.graph.hoveredId = null;
+        applyGraphHighlight();
+        updateGraphDock();
+      });
+      ng.addEventListener("dblclick", (e) => {
+        e.stopPropagation();
+        openInspector(n.id, true);
+      });
+
+      nodeLayer.appendChild(ng);
+      graphNodeEls[n.id] = ng;
+    });
+
+    gRoot.appendChild(bandLayer);
+    gRoot.appendChild(edgeBgLayer);
+    gRoot.appendChild(edgeFgLayer);
+    gRoot.appendChild(nodeLayer);
+
+    applyGraphHighlight();
+    updateGraphDock();
+
+    if (refit || !state.graph.hasInitialized) {
+      requestAnimationFrame(() => {
+        setGraphReadableMode(!state.graph.selectedId);
+        if (state.graph.selectedId && graphPos[state.graph.selectedId]) {
+          scrollToGraphNode(state.graph.selectedId, false);
+        }
+      });
+    } else {
+      applyGraphZoom(state.graph.scale);
+    }
+  }
+
+  function jumpToGraphNode(nodeId, pushHistory) {
+    if (!nodeId || !nodeById[nodeId]) return;
+    const prevId = state.graph.selectedId;
+    if (pushHistory && prevId && prevId !== nodeId) {
+      state.graph.walkHistory.push(prevId);
+    }
+
+    let needsRebuild = false;
+    if (!graphVisibleSet.has(nodeId)) {
+      if (state.graph.isolatedId) {
+        state.graph.isolatedId = null;
+        needsRebuild = true;
+      }
+      if (!getGraphNodeSet().has(nodeId)) {
+        state.graph.preset = "all";
+        document.querySelectorAll("#graph-presets [data-gpreset]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.gpreset === "all");
+        });
+        needsRebuild = true;
+      }
+    }
+
+    state.graph.selectedId = nodeId;
+    state.graph.hoveredId = null;
+
+    if (needsRebuild) {
+      renderGraph(evaluateThreshold(), true);
+      requestAnimationFrame(() => scrollToGraphNode(nodeId, true));
+    } else {
+      applyGraphHighlight();
+      updateGraphDock();
+      scrollToGraphNode(nodeId, true);
+    }
+  }
+
+  function updateGraphDock() {
+    const dock = document.getElementById("graph-dock");
+    const id = state.graph.selectedId;
+    if (!dock || !id || !nodeById[id]) {
+      if (dock) dock.classList.remove("visible");
+      return;
+    }
+
+    const n = nodeById[id];
+    const meta = BUCKET_META[n.trust_bucket];
+    const nb = getNeighborhood(id);
+
+    document.getElementById("gdock-dot").style.background = meta.color;
+    const titleEl = document.getElementById("gdock-title");
+    titleEl.textContent = n.label + (n.title ? " — " + n.title : "");
+    typesetMath(titleEl);
+
+    const statusEl = document.getElementById("gdock-status");
+    statusEl.textContent = meta.label;
+    statusEl.style.color = meta.color;
+
+    const backBtn = document.getElementById("gdock-back");
+    backBtn.style.display = state.graph.walkHistory.length > 0 ? "inline-block" : "none";
+
+    document.getElementById("gdock-up-lbl").textContent =
+      `Depends on (${n.dep_nodes.length}${nb.upTrans.size > n.dep_nodes.length ? " / " + nb.upTrans.size + " chain" : ""})`;
+    document.getElementById("gdock-down-lbl").textContent =
+      `Used by (${n.dependents.length}${nb.downTrans.size > n.dependents.length ? " / " + nb.downTrans.size + " chain" : ""})`;
+
+    function renderNeighborChips(containerId, ids, dirCls, emptyText) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = "";
+      if (!ids || ids.length === 0) {
+        wrap.innerHTML = `<span class="gdock-none">${esc(emptyText)}</span>`;
+        return;
+      }
+      ids.forEach((nid) => {
+        const target = nodeById[nid];
+        if (!target) return;
+        const tMeta = BUCKET_META[target.trust_bucket];
+        const inView = graphVisibleSet.has(nid);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `gdock-chip ${dirCls}`;
+        btn.title = plainMath(target.label + (target.title ? " — " + target.title : "")) + (inView ? "" : " (click to expand view & jump)");
+        btn.innerHTML =
+          `<span class="dot" style="background:${tMeta.color}"></span>` +
+          `<span class="gdock-chip-lbl">${esc(plainMath(target.label))}</span>` +
+          (target.title ? `<span class="gdock-chip-sub">${esc(truncate(plainMath(target.title), 24))}</span>` : "") +
+          (!inView ? `<span class="gdock-chip-off">(show all)</span>` : "");
+        btn.addEventListener("click", () => jumpToGraphNode(nid, true));
+        wrap.appendChild(btn);
+      });
+    }
+
+    renderNeighborChips("gdock-up-chips", n.dep_nodes, "up", "Foundational result (no internal prerequisites)");
+    renderNeighborChips("gdock-down-chips", n.dependents, "down", "Terminal result (no downstream dependents)");
+
+    dock.classList.add("visible");
+  }
+
+  function renderGraphJumpMenu(query) {
+    const menu = document.getElementById("graph-jump-menu");
+    if (!menu) return;
+    const q = (query || "").trim().toLowerCase();
+
+    const matches = DATA.nodes
+      .filter((n) => {
+        if (!q) return true;
+        const hay = [n.id, n.label, plainMath(n.title), n.section_title, "§" + n.section_num].join(" ").toLowerCase();
+        return hay.includes(q);
+      })
+      .sort((a, b) => {
+        const aIn = graphVisibleSet.has(a.id) ? 0 : 1;
+        const bIn = graphVisibleSet.has(b.id) ? 0 : 1;
+        if (aIn !== bIn) return aIn - bIn;
+        return a.index - b.index;
+      })
+      .slice(0, 18);
+
+    menu.innerHTML = "";
+    if (matches.length === 0) {
+      menu.innerHTML = `<div class="gjump-empty">No matching results.</div>`;
+      menu.classList.add("open");
+      return;
+    }
+
+    matches.forEach((n, idx) => {
+      const inView = graphVisibleSet.has(n.id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "gjump-item" + (idx === 0 ? " active" : "");
+      btn.dataset.nodeId = n.id;
+      btn.innerHTML = `
+        <span class="gjump-main">
+          <span class="dot" style="background:${BUCKET_META[n.trust_bucket].color};margin-top:4px;"></span>
+          <span class="gjump-lbl">${esc(plainMath(n.label))}</span>
+          <span class="gjump-title">${esc(plainMath(n.title || n.section_title))}</span>
+        </span>
+        <span class="gjump-meta">§${n.section_num}${inView ? "" : " · All"}</span>
+      `;
+      btn.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        document.getElementById("graph-jump-input").value = "";
+        menu.classList.remove("open");
+        jumpToGraphNode(n.id, true);
+      });
+      menu.appendChild(btn);
+    });
+    menu.classList.add("open");
+  }
+
+  /* TAB 3: References */
+  function renderCitations(evalRes) {
+    const { citeAccepted } = evalRes;
+    const warnCount = DATA.citations.filter((c) => c.checked === "warning").length;
+    const unpubCount = DATA.citations.filter((c) => c.maturity === "unpublished_notes").length;
+    const preCount = DATA.citations.filter((c) => c.maturity === "recent_preprint").length;
+    const inProofCount = DATA.citations.filter((c) => c.cited_by.length > 0).length;
+
+    const chips = [
+      { id: "all", label: `All (${DATA.citations.length})` },
+      { id: "warn", label: `Warnings (${warnCount})` },
+      { id: "unpub", label: `Unpublished (${unpubCount})` },
+      { id: "pre", label: `Recent preprints (${preCount})` },
+      { id: "inproof", label: `Used in proofs (${inProofCount})` }
+    ];
+    const chipWrap = document.getElementById("cite-quick-chips");
+    chipWrap.innerHTML = "";
+    chips.forEach((ch) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "text-btn";
+      if (
+        (ch.id === "all" && state.cite.maturity === "all" && state.cite.checked === "all" && !state.cite.inProofsOnly) ||
+        (ch.id === "warn" && state.cite.checked === "warning") ||
+        (ch.id === "unpub" && state.cite.maturity === "unpublished_notes") ||
+        (ch.id === "pre" && state.cite.maturity === "recent_preprint") ||
+        (ch.id === "inproof" && state.cite.inProofsOnly)
+      ) {
+        btn.classList.add("active");
+      }
+      btn.textContent = ch.label;
+      btn.addEventListener("click", () => {
+        state.cite.maturity = "all";
+        state.cite.checked = "all";
+        state.cite.inProofsOnly = false;
+        if (ch.id === "warn") state.cite.checked = "warning";
+        else if (ch.id === "unpub") state.cite.maturity = "unpublished_notes";
+        else if (ch.id === "pre") state.cite.maturity = "recent_preprint";
+        else if (ch.id === "inproof") state.cite.inProofsOnly = true;
+        document.getElementById("cite-maturity").value = state.cite.maturity;
+        document.getElementById("cite-checked").value = state.cite.checked;
+        document.getElementById("cite-in-proofs").checked = state.cite.inProofsOnly;
+        renderCitations(evaluateThreshold());
+      });
+      chipWrap.appendChild(btn);
+    });
+
+    const q = state.cite.search.trim().toLowerCase();
+    const matRank = { unpublished_notes: 0, recent_preprint: 1, refereed_5_20y: 2, classic_20y: 3 };
+    const rows = DATA.citations
+      .filter((c) => {
+        if (state.cite.maturity !== "all" && c.maturity !== state.cite.maturity) return false;
+        if (state.cite.checked !== "all" && c.checked !== state.cite.checked) return false;
+        if (state.cite.inProofsOnly && c.cited_by.length === 0) return false;
+        if (state.openOnly && citeAccepted[c.key]) return false;
+        if (q) {
+          const hay = [c.key, c.tag, c.plain, c.note, ...c.cited_by.map((x) => x.label)].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const wa = a.checked === "warning" ? 0 : 1;
+        const wb = b.checked === "warning" ? 0 : 1;
+        if (wa !== wb) return wa - wb;
+        const accA = citeAccepted[a.key] ? 1 : 0;
+        const accB = citeAccepted[b.key] ? 1 : 0;
+        if (accA !== accB) return accA - accB;
+        const ma = matRank[a.maturity] ?? 9;
+        const mb = matRank[b.maturity] ?? 9;
+        if (ma !== mb) return ma - mb;
+        return a.tag.localeCompare(b.tag);
+      });
+
+    const tbody = document.getElementById("citations-tbody");
+    tbody.innerHTML = "";
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">No references match this filter.</div></td></tr>`;
+      return;
+    }
+
+    rows.forEach((c) => {
+      const tr = document.createElement("tr");
+      tr.id = `cite-row-${c.key}`;
+      const isAcc = !!citeAccepted[c.key];
+      if (isAcc) tr.classList.add("row-covered");
+      else if (c.checked === "warning") tr.classList.add("row-warning");
+      if (state.cite.highlightKey === c.key) tr.classList.add("row-highlight");
+
+      const linkHtml = c.primary_url
+        ? `<a href="${esc(c.primary_url)}" target="_blank" rel="noopener noreferrer">${esc(c.link_label)} ↗</a>`
+        : `<span style="color:var(--ink-3);">—</span>`;
+
+      const nodePills = c.cited_by.length
+        ? c.cited_by.map((item) => {
+            const tn = nodeById[item.node_id];
+            const color = tn ? BUCKET_META[tn.trust_bucket].color : "#7A7974";
+            return `<button type="button" class="inline-jump" data-jump-node="${esc(item.node_id)}"><span class="dot" style="background:${color}"></span>${esc(item.label)}</button>`;
+          }).join("")
+        : `<span style="font-size:12px;color:var(--ink-3);">Intro / background</span>`;
+
+      const checkColor = c.checked === "warning" ? "var(--bridge)" : c.checked === "verified" ? "var(--lean)" : "var(--ink-3)";
+      tr.innerHTML = `
+        <td>
+          <div class="bib-tag">[${esc(c.tag)}]</div>
+          ${isAcc ? `<div style="font-size:11px;color:var(--lean);margin-top:2px;">Covered</div>` : ""}
+        </td>
+        <td>
+          <div>${c.html}</div>
+          ${c.note ? `<div class="bib-note ${c.checked === "warning" ? "warn" : ""}">${esc(c.note)}</div>` : ""}
+        </td>
+        <td style="font-size:12.5px;color:var(--ink-2);">
+          <div>${esc(MATURITY_LABEL[c.maturity])}</div>
+          ${c.year ? `<div style="font-size:11.5px;color:var(--ink-3);">${c.year}</div>` : ""}
+        </td>
+        <td style="font-size:12.5px;font-weight:600;color:${checkColor};">${esc(CHECKED_LABEL[c.checked])}</td>
+        <td style="font-size:12.5px;">${linkHtml}</td>
+        <td>${nodePills}</td>
+      `;
+      tr.querySelectorAll("[data-jump-node]").forEach((btn) => {
+        btn.addEventListener("click", () => openInspector(btn.dataset.jumpNode, true));
+      });
+      tbody.appendChild(tr);
+    });
+    typesetMath(tbody);
+  }
+
+  /* TAB 4: Lean 4 Coverage */
+  function renderLeanLedger() {
+    const wrap = document.getElementById("lean-ledger-content");
+    const proved = DATA.nodes.filter((n) => n.lean_status === "proved_lean");
+    const iface = DATA.nodes.filter((n) => n.lean_status === "lean_from_interface" || n.lean_status === "partial_lean");
+    const notYet = DATA.nodes.filter((n) => n.lean_status === "none");
+
+    function renderCard(n, isIface) {
+      const filesHtml = n.lean_files.map((f) => `
+        <div class="lean-file-box">
+          <div class="lean-decl">${esc(f.decl)}</div>
+          <div class="lean-path"><a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.path)} ↗</a></div>
+          ${f.note ? `<div class="lean-note">${esc(f.note)}</div>` : ""}
+        </div>
+      `).join("");
+      return `
+        <div class="lean-card ${isIface ? "iface" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+            <button type="button" class="inline-jump" data-jump-node="${esc(n.id)}" style="font-family:var(--serif);font-size:15px;font-weight:700;">
+              <span class="dot" style="background:${BUCKET_META[n.trust_bucket].color}"></span>${esc(n.label)}
+            </button>
+            <span style="font-size:12px;color:var(--ink-3);">Section ${n.section_num}</span>
+          </div>
+          ${n.title ? `<div style="font-size:13px;color:var(--ink-2);margin-top:4px;">${esc(n.title)}</div>` : ""}
+          ${filesHtml}
+        </div>
+      `;
+    }
+
+    const filteredNotYet = notYet.filter((n) => {
+      if (state.leanFilter.section !== "all" && String(n.section_num) !== state.leanFilter.section) return false;
+      return true;
+    });
+
+    const secOpts = DATA.sections
+      .filter((s) => s.node_count > 0)
+      .map((s) => `<option value="${s.num}" ${String(s.num) === state.leanFilter.section ? "selected" : ""}>Section ${s.num}: ${esc(s.title)}</option>`)
+      .join("");
+
+    wrap.innerHTML = `
+      <div class="lean-section">
+        <div class="lean-section-head">
+          <h3><span class="dot" style="background:var(--lean);width:10px;height:10px;"></span>Machine-checked outright in Lean 4 (${proved.length})</h3>
+          <span style="font-size:12.5px;color:var(--ink-2);">Verified directly from standard Mathlib foundations</span>
+        </div>
+        <div class="lean-grid">${proved.map((n) => renderCard(n, false)).join("")}</div>
+      </div>
+
+      <div class="lean-section">
+        <div class="lean-section-head">
+          <h3><span class="dot" style="background:var(--iface);width:10px;height:10px;"></span>Partial Lean / proved from stated assumptions (${iface.length})</h3>
+          <span style="font-size:12.5px;color:var(--ink-2);">Lean 4 checks the logical composition given explicitly declared classical inputs</span>
+        </div>
+        <div class="lean-grid">${iface.map((n) => renderCard(n, true)).join("")}</div>
+      </div>
+
+      <div class="lean-section">
+        <div class="lean-section-head">
+          <h3>Not yet formalized in Lean (${notYet.length} — all audited solid)</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="lean-sec-filter" style="padding:5px 9px;border:1px solid var(--rule-strong);border-radius:5px;background:var(--surface);font-size:12.5px;">
+              <option value="all">All sections</option>${secOpts}
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tufte-table">
+            <thead>
+              <tr>
+                <th style="width:165px;">Result</th>
+                <th style="width:70px;">Section</th>
+                <th>Title &amp; Review Note</th>
+                <th style="width:145px;">Review State</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredNotYet.map((n) => `
+                <tr>
+                  <td>
+                    <button type="button" class="inline-jump" data-jump-node="${esc(n.id)}">
+                      <span class="dot" style="background:${BUCKET_META[n.trust_bucket].color}"></span>${esc(n.label)}
+                    </button>
+                  </td>
+                  <td style="color:var(--ink-2);">§${n.section_num}</td>
+                  <td>
+                    <div style="font-weight:500;">${esc(n.title || n.section_title)}</div>
+                    ${n.audit.summary ? `<div style="font-size:12px;color:var(--ink-2);margin-top:3px;">${esc(n.audit.summary)}</div>` : ""}
+                  </td>
+                  <td style="font-size:12.5px;color:${BUCKET_META[n.trust_bucket].color};font-weight:600;">${esc(BUCKET_META[n.trust_bucket].short)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    wrap.querySelectorAll("[data-jump-node]").forEach((btn) => {
+      btn.addEventListener("click", () => openInspector(btn.dataset.jumpNode, true));
+    });
+    const secSel = document.getElementById("lean-sec-filter");
+    if (secSel) secSel.addEventListener("change", () => { state.leanFilter.section = secSel.value; renderLeanLedger(); });
+    typesetMath(wrap);
+  }
+
+  /* Math rendering */
+  function texToHtmlPreservingMath(tex) {
+    if (!tex) return "";
+    const mathBlocks = [];
+    const mathPattern = /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\begin\{(?:align\*?|equation\*?|gather\*?|multline\*?)\}[\s\S]*?\\end\{(?:align\*?|equation\*?|gather\*?|multline\*?)\}|\\\([\s\S]*?\\\)|\$(?:\\.|[^$\\])+\$)/g;
+    let protectedText = tex.replace(mathPattern, (m) => {
+      mathBlocks.push(m);
+      return `@@MATH${mathBlocks.length - 1}@@`;
+    });
+
+    protectedText = esc(protectedText);
+    protectedText = protectedText.replace(/\\label\{[^}]+\}/g, "");
+    protectedText = protectedText.replace(/\\chg\{[^}]*\}\{([^}]*)\}/g, "$1");
+    protectedText = protectedText.replace(/\\chgtext\{([^}]*)\}/g, "$1");
+    protectedText = protectedText.replace(/\\caseE\b/g, '<span class="case-tag case-E">E</span>');
+    protectedText = protectedText.replace(/\\caseM\b/g, '<span class="case-tag case-M">M</span>');
+    protectedText = protectedText.replace(/\\caseR\b/g, '<span class="case-tag case-R">R</span>');
+    protectedText = protectedText.replace(/\\mpr\b/g, 'Mukundan–Prochorov–Reinke <button type="button" class="inline-cite-btn" data-jump-cite="MPR">[MPR]</button>');
+
+    protectedText = protectedText.replace(/\\ref\{([^}]+)\}/g, (_, refId) => {
+      const target = nodeById[refId.trim()];
+      if (target) return `<button type="button" class="inline-ref-btn" data-jump-node="${esc(target.id)}">${esc(target.label)}</button>`;
+      const sec = DATA.sections.find((s) => s.label === refId.trim());
+      if (sec) return `<strong>Section ${sec.num}</strong>`;
+      return `<code>${esc(refId)}</code>`;
+    });
+    protectedText = protectedText.replace(/\\eqref\{([^}]+)\}/g, (_, eqId) => `(${esc(eqId)})`);
+    protectedText = protectedText.replace(/\\cite(?:\[([^\]]*)\])?\{([^}]+)\}/g, (_, pin, keysStr) => {
+      const keys = keysStr.split(",").map((k) => k.trim()).filter(Boolean);
+      const pinClean = pin ? pin.replace(/~/g, " ").replace(/\\S/g, "§").replace(/--/g, "–") : "";
+      return keys.map((k) => {
+        const c = citeByKey[k];
+        const tag = c ? c.tag : k;
+        const label = pinClean ? `[${tag}, ${pinClean}]` : `[${tag}]`;
+        return `<button type="button" class="inline-cite-btn" data-jump-cite="${esc(k)}">${esc(label)}</button>`;
+      }).join(" ");
+    });
+
+    protectedText = protectedText.replace(/\\emph\{([^}]*)\}/g, "<em>$1</em>");
+    protectedText = protectedText.replace(/\\textbf\{([^}]*)\}/g, "<strong>$1</strong>");
+    protectedText = protectedText.replace(/\\textit\{([^}]*)\}/g, "<em>$1</em>");
+    protectedText = protectedText.replace(/\\textsf\{([^}]*)\}/g, "<span>$1</span>");
+    protectedText = protectedText.replace(/\\begin\{enumerate\}(?:\[[^\]]*\])?/g, "<ol>");
+    protectedText = protectedText.replace(/\\end\{enumerate\}/g, "</ol>");
+    protectedText = protectedText.replace(/\\begin\{itemize\}(?:\[[^\]]*\])?/g, "<ul>");
+    protectedText = protectedText.replace(/\\end\{itemize\}/g, "</ul>");
+    protectedText = protectedText.replace(/\\item(?:\[([^\]]*)\])?/g, (_, opt) => opt ? `<li><strong>${opt}</strong> ` : "<li>");
+    protectedText = protectedText
+      .replace(/\\'e/g, "é").replace(/\\"o/g, "ö").replace(/\\"u/g, "ü").replace(/\\"a/g, "ä")
+      .replace(/\\`e/g, "è").replace(/\\`a/g, "à")
+      .replace(/\\S\b/g, "§").replace(/---/g, "—").replace(/--/g, "–").replace(/~/g, " ")
+      .replace(/\\,/g, " ").replace(/\\;/g, " ").replace(/\\quad/g, " ");
+
+    const paras = protectedText.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+    let html = paras.map((p) => (p.startsWith("<ol>") || p.startsWith("<ul>") ? p : `<p>${p}</p>`)).join("\n");
+    html = html.replace(/@@MATH(\d+)@@/g, (_, i) => esc(mathBlocks[Number(i)]));
+    return html;
+  }
+
+  function typesetMath(el) {
+    if (typeof window.renderMathInElement === "function") {
+      try {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\begin{align}", right: "\\end{align}", display: true },
+            { left: "\\begin{align*}", right: "\\end{align*}", display: true },
+            { left: "\\begin{equation}", right: "\\end{equation}", display: true },
+            { left: "\\begin{equation*}", right: "\\end{equation*}", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          macros: KATEX_MACROS,
+          throwOnError: false,
+          strict: false
+        });
+        return true;
+      } catch (_e) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  /* Slide-over Reading Drawer */
+  function openInspector(nodeId, pushHistory) {
+    const n = nodeById[nodeId];
+    if (!n) return;
+    if (pushHistory && state.currentNodeId && state.currentNodeId !== nodeId) {
+      state.drawerHistory.push(state.currentNodeId);
+    }
+    state.currentNodeId = nodeId;
+    const evalRes = evaluateThreshold();
+    const ev = evalRes.nodeEval[nodeId];
+    const meta = BUCKET_META[n.trust_bucket];
+
+    document.getElementById("drawer-back").disabled = state.drawerHistory.length === 0;
+    document.getElementById("drawer-loc").textContent = `Section ${n.section_num} · lines ${n.start_line}–${n.end_line}`;
+    document.getElementById("drawer-title").textContent = n.label + (n.title ? " — " + n.title : "");
+    document.getElementById("drawer-subtitle").textContent = n.section_title;
+    document.getElementById("drawer-status-line").innerHTML =
+      `<span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:${meta.color};"><span class="dot" style="background:${meta.color}"></span>${esc(meta.label)}</span>` +
+      `<span style="color:${ev.accepted ? "var(--lean)" : "var(--slip)"};">${ev.accepted ? "Covered under current reading rules" : "Open under current reading rules"}</span>`;
+
+    const sections = [];
+
+    // Statement
+    sections.push(`
+      <div class="d-block">
+        <h4><span>Statement</span></h4>
+        <div class="math-prose">${texToHtmlPreservingMath(n.statement_body || n.statement_tex)}</div>
+      </div>
+    `);
+
+    // Review note
+    const aud = n.audit;
+    const blockCls = aud.verdict === "NEEDS_BRIDGE" ? "alert-bridge" : aud.verdict === "MINOR_SLIP" ? "alert-slip" : "";
+    const issuesHtml = aud.confirmed_issues && aud.confirmed_issues.length
+      ? `<div style="margin-top:8px;font-weight:600;font-size:12.5px;color:var(--bridge);">Points to address (${aud.confirmed_issues.length}):</div>
+         <ul class="issue-list">${aud.confirmed_issues.map((iss) => `<li>${esc(iss)}</li>`).join("")}</ul>`
+      : "";
+    sections.push(`
+      <div class="d-block ${blockCls}">
+        <h4><span>AI Referee Review</span><span>${aud.models.length ? esc(aud.models.join(" · ")) : "—"}</span></h4>
+        <div style="font-size:13.5px;line-height:1.55;">${aud.summary ? esc(aud.summary) : "Not yet reviewed."}</div>
+        ${issuesHtml}
+      </div>
+    `);
+
+    // Lean 4
+    if (n.lean_files.length > 0) {
+      sections.push(`
+        <div class="d-block alert-lean">
+          <h4><span>Lean 4 Machine Proof</span></h4>
+          ${n.lean_files.map((f) => `
+            <div class="lean-file-box" style="margin-top:6px;">
+              <div class="lean-decl">${esc(f.decl)}</div>
+              <div class="lean-path"><a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.path)} ↗</a></div>
+              ${f.note ? `<div class="lean-note">${esc(f.note)}</div>` : ""}
+            </div>
+          `).join("")}
+        </div>
+      `);
+    }
+
+    // Dependencies
+    const upHtml = n.dep_nodes.length
+      ? n.dep_nodes.map((id) => {
+          const dn = nodeById[id];
+          if (!dn) return `<span>${esc(id)}</span>`;
+          return `<button type="button" class="inline-jump" data-jump-node="${esc(id)}"><span class="dot" style="background:${BUCKET_META[dn.trust_bucket].color}"></span>${esc(dn.label)}</button>`;
+        }).join("")
+      : `<span style="font-size:12.5px;color:var(--ink-3);">None directly cited</span>`;
+
+    const downHtml = n.dependents.length
+      ? n.dependents.map((id) => {
+          const dn = nodeById[id];
+          if (!dn) return `<span>${esc(id)}</span>`;
+          return `<button type="button" class="inline-jump" data-jump-node="${esc(id)}"><span class="dot" style="background:${BUCKET_META[dn.trust_bucket].color}"></span>${esc(dn.label)}</button>`;
+        }).join("")
+      : `<span style="font-size:12.5px;color:var(--ink-3);">None directly citing this result</span>`;
+
+    sections.push(`
+      <div class="d-block">
+        <h4><span>Proof Connections</span></h4>
+        <div style="font-size:12px;font-weight:600;color:var(--iface);margin-bottom:5px;">Depends on (${n.dep_nodes.length})</div>
+        <div style="margin-bottom:10px;">${upHtml}</div>
+        <div style="font-size:12px;font-weight:600;color:var(--bridge);margin-bottom:5px;">Used by (${n.dependents.length})</div>
+        <div>${downHtml}</div>
+      </div>
+    `);
+
+    // External citations
+    if (n.cites.length > 0) {
+      const seenKeys = [];
+      const pinsByKey = Object.create(null);
+      n.cites.forEach((c) => {
+        if (!pinsByKey[c.key]) { pinsByKey[c.key] = []; seenKeys.push(c.key); }
+        if (c.pinpoint && !pinsByKey[c.key].includes(c.pinpoint)) pinsByKey[c.key].push(c.pinpoint);
+      });
+      const citeCards = seenKeys.map((k) => {
+        const bib = citeByKey[k];
+        if (!bib) return `<div class="cite-mini">[${esc(k)}]</div>`;
+        const pinText = pinsByKey[k].length ? ` · Cited: <strong>${esc(pinsByKey[k].join("; "))}</strong>` : "";
+        return `
+          <div class="cite-mini ${bib.checked === "warning" ? "warn" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <div>
+                <span class="bib-tag">[${esc(bib.tag)}]</span>
+                <span style="font-size:11.5px;color:var(--ink-2);margin-left:6px;">${esc(MATURITY_LABEL[bib.maturity])} · ${esc(CHECKED_LABEL[bib.checked])}</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;font-size:12px;">
+                ${bib.primary_url ? `<a href="${esc(bib.primary_url)}" target="_blank" rel="noopener noreferrer">${esc(bib.link_label)} ↗</a>` : ""}
+                <button type="button" class="inline-cite-btn" data-jump-cite="${esc(k)}">Table →</button>
+              </div>
+            </div>
+            <div style="color:var(--ink-2);">${bib.html}${pinText}</div>
+            ${bib.note ? `<div class="bib-note ${bib.checked === "warning" ? "warn" : ""}">${esc(bib.note)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+      sections.push(`
+        <div class="d-block">
+          <h4><span>External References (${seenKeys.length})</span></h4>
+          ${citeCards}
+        </div>
+      `);
+    }
+
+    // Proof & TeX
+    const proofBlock = n.has_proof && n.proof_tex
+      ? `<details class="collapsible" style="margin-bottom:10px;">
+           <summary>Read rendered proof${n.proof_title ? " (" + esc(n.proof_title) + ")" : ""}</summary>
+           <div class="math-prose">${texToHtmlPreservingMath(n.proof_tex)}</div>
+         </details>`
+      : `<div style="font-size:12.5px;color:var(--ink-3);margin-bottom:10px;">No proof block attached (definition or remark).</div>`;
+
+    const fullRawTex = n.statement_tex + (n.proof_tex ? "\n\n\\begin{proof}\n" + n.proof_tex + "\n\\end{proof}" : "");
+    sections.push(`
+      <div class="d-block">
+        <h4><span>Proof &amp; LaTeX Source</span><span>TeX label: ${esc(n.id)}</span></h4>
+        ${proofBlock}
+        <details class="collapsible">
+          <summary>View raw LaTeX (lines ${n.start_line}–${n.end_line})</summary>
+          <pre class="raw-tex">${esc(fullRawTex)}</pre>
+        </details>
+      </div>
+    `);
+
+    const body = document.getElementById("drawer-body");
+    body.innerHTML = sections.join("");
+    body.querySelectorAll("[data-jump-node]").forEach((btn) => {
+      btn.addEventListener("click", () => openInspector(btn.dataset.jumpNode, true));
+    });
+    body.querySelectorAll("[data-jump-cite]").forEach((btn) => {
+      btn.addEventListener("click", () => jumpToCitation(btn.dataset.jumpCite));
+    });
+
+    typesetMath(document.getElementById("drawer-title"));
+    typesetMath(body);
+    document.getElementById("drawer-backdrop").classList.add("open");
+    document.getElementById("inspector-drawer").classList.add("open");
+    body.scrollTop = 0;
+  }
+
+  function closeInspector() {
+    document.getElementById("drawer-backdrop").classList.remove("open");
+    document.getElementById("inspector-drawer").classList.remove("open");
+  }
+
+  function jumpToCitation(citeKey) {
+    closeInspector();
+    state.cite.search = "";
+    state.cite.maturity = "all";
+    state.cite.checked = "all";
+    state.cite.inProofsOnly = false;
+    state.cite.highlightKey = citeKey;
+    document.getElementById("cite-search").value = "";
+    document.getElementById("cite-maturity").value = "all";
+    document.getElementById("cite-checked").value = "all";
+    document.getElementById("cite-in-proofs").checked = false;
+    switchTab("citations");
+    renderAll();
+    requestAnimationFrame(() => {
+      const row = document.getElementById(`cite-row-${citeKey}`);
+      if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
+  function switchTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      const active = b.dataset.tab === tab;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".tab-panel").forEach((p) => {
+      p.classList.toggle("active", p.id === `panel-${tab}`);
+    });
+    if (tab === "graph") {
+      renderGraph(evaluateThreshold(), !state.graph.hasInitialized);
+    }
+  }
+
+  function renderAll() {
+    const evalRes = evaluateThreshold();
+    renderHeader();
+    renderRulesBar(evalRes);
+    renderOutline(evalRes);
+    if (state.tab === "graph") renderGraph(evalRes, false);
+    renderCitations(evalRes);
+    renderLeanLedger();
+    if (state.currentNodeId && document.getElementById("inspector-drawer").classList.contains("open")) {
+      openInspector(state.currentNodeId, false);
+    }
+  }
+
+  function bindEvents() {
+    const toggleBtn = document.getElementById("toggle-rules-btn");
+    const drawer = document.getElementById("rules-drawer");
+    toggleBtn.addEventListener("click", () => {
+      const isOpen = drawer.classList.toggle("open");
+      toggleBtn.textContent = isOpen ? "Reading rules ▴" : "Reading rules ▾";
+    });
+
+    [
+      ["chk-acceptLean", "acceptLean"],
+      ["chk-acceptClassic", "acceptClassic"],
+      ["chk-acceptRefereed", "acceptRefereed"],
+      ["chk-acceptSolid", "acceptSolid"]
+    ].forEach(([elId, key]) => {
+      document.getElementById(elId).addEventListener("change", (e) => {
+        state.threshold[key] = e.target.checked;
+        renderAll();
+      });
+    });
+
+    document.getElementById("chk-openOnlyGlobal").addEventListener("change", (e) => {
+      state.openOnly = e.target.checked;
+      renderAll();
+    });
+
+    document.getElementById("preset-strict").addEventListener("click", () => {
+      state.threshold = { acceptLean: true, acceptClassic: false, acceptRefereed: false, acceptSolid: false };
+      renderAll();
+    });
+    document.getElementById("preset-standard").addEventListener("click", () => {
+      state.threshold = { acceptLean: true, acceptClassic: true, acceptRefereed: true, acceptSolid: true };
+      renderAll();
+    });
+    document.getElementById("preset-none").addEventListener("click", () => {
+      state.threshold = { acceptLean: false, acceptClassic: false, acceptRefereed: false, acceptSolid: false };
+      renderAll();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("map-search").addEventListener("input", (e) => {
+      state.outline.search = e.target.value;
+      renderOutline(evaluateThreshold());
+    });
+    document.getElementById("map-section").addEventListener("change", (e) => {
+      state.outline.section = e.target.value;
+      renderOutline(evaluateThreshold());
+    });
+    document.getElementById("map-bucket").addEventListener("change", (e) => {
+      state.outline.bucket = e.target.value;
+      renderHeader();
+      renderOutline(evaluateThreshold());
+    });
+
+    document.querySelectorAll("#graph-presets [data-gpreset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#graph-presets [data-gpreset]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.graph.preset = btn.dataset.gpreset;
+        state.graph.isolatedId = null;
+        state.graph.selectedId = null;
+        state.graph.hoveredId = null;
+        state.graph.walkHistory = [];
+        renderGraph(evaluateThreshold(), true);
+      });
+    });
+
+    document.getElementById("graph-clear-iso").addEventListener("click", () => {
+      state.graph.isolatedId = null;
+      renderGraph(evaluateThreshold(), true);
+    });
+
+    document.getElementById("graph-show-shortcuts").addEventListener("change", (e) => {
+      state.graph.showShortcuts = e.target.checked;
+      updateGraphStatsBadge();
+      applyGraphHighlight();
+    });
+
+    // Quick-jump node search dropdown
+    const jumpInput = document.getElementById("graph-jump-input");
+    const jumpMenu = document.getElementById("graph-jump-menu");
+    jumpInput.addEventListener("focus", () => renderGraphJumpMenu(jumpInput.value));
+    jumpInput.addEventListener("input", () => renderGraphJumpMenu(jumpInput.value));
+    jumpInput.addEventListener("blur", () => {
+      setTimeout(() => jumpMenu.classList.remove("open"), 120);
+    });
+    jumpInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        jumpMenu.classList.remove("open");
+        jumpInput.blur();
+      } else if (e.key === "Enter") {
+        const first = jumpMenu.querySelector(".gjump-item");
+        if (first && first.dataset.nodeId) {
+          e.preventDefault();
+          jumpInput.value = "";
+          jumpMenu.classList.remove("open");
+          jumpToGraphNode(first.dataset.nodeId, true);
+        }
+      }
+    });
+
+    // Natural vertical scrolling + Ctrl/Cmd-only wheel zoom + gentle drag-to-pan on empty background
+    const scrollEl = document.getElementById("graph-scroll");
+    let panning = false, moved = false, startX = 0, startY = 0, startScrollL = 0, startScrollT = 0;
+
+    scrollEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest(".g-node")) return;
+      panning = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      startScrollL = scrollEl.scrollLeft;
+      startScrollT = scrollEl.scrollTop;
+      scrollEl.classList.add("panning");
+      scrollEl.setPointerCapture(e.pointerId);
+    });
+    scrollEl.addEventListener("pointermove", (e) => {
+      if (!panning) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      if (moved) {
+        scrollEl.scrollLeft = startScrollL - dx;
+        scrollEl.scrollTop = startScrollT - dy;
+      }
+    });
+    scrollEl.addEventListener("pointerup", () => { panning = false; scrollEl.classList.remove("panning"); });
+    scrollEl.addEventListener("pointercancel", () => { panning = false; scrollEl.classList.remove("panning"); });
+
+    scrollEl.addEventListener("wheel", (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.1 : 0.91;
+      state.graph.viewMode = "custom";
+      applyGraphZoom(state.graph.scale * factor, e.clientX, e.clientY);
+    }, { passive: false });
+
+    scrollEl.addEventListener("click", (e) => {
+      if (moved) { moved = false; return; }
+      if (!e.target.closest(".g-node")) {
+        if (state.graph.selectedId) {
+          state.graph.selectedId = null;
+          state.graph.hoveredId = null;
+          applyGraphHighlight();
+          updateGraphDock();
+        }
+      }
+    });
+
+    function zoomCenter(factor) {
+      const rect = scrollEl.getBoundingClientRect();
+      state.graph.viewMode = "custom";
+      applyGraphZoom(state.graph.scale * factor, rect.left + rect.width * 0.5, rect.top + rect.height * 0.5);
+    }
+
+    document.getElementById("zoom-in").addEventListener("click", () => zoomCenter(1.18));
+    document.getElementById("zoom-out").addEventListener("click", () => zoomCenter(0.85));
+    document.getElementById("zoom-100").addEventListener("click", () => setGraphReadableMode(false));
+    document.getElementById("zoom-fit").addEventListener("click", setGraphFitMode);
+    document.getElementById("graph-reset").addEventListener("click", () => {
+      document.querySelectorAll("#graph-presets [data-gpreset]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.gpreset === "spine");
+      });
+      state.graph.preset = "spine";
+      state.graph.isolatedId = null;
+      state.graph.selectedId = null;
+      state.graph.hoveredId = null;
+      state.graph.walkHistory = [];
+      state.graph.showShortcuts = false;
+      const shortcutsEl = document.getElementById("graph-show-shortcuts");
+      if (shortcutsEl) shortcutsEl.checked = false;
+      jumpInput.value = "";
+      jumpMenu.classList.remove("open");
+      renderGraph(evaluateThreshold(), true);
+      setGraphReadableMode(true);
+    });
+
+    const graphPanelEl = document.getElementById("panel-graph");
+    const fsBtnEl = document.getElementById("graph-fullscreen");
+    function setGraphFullscreen(on) {
+      graphPanelEl.classList.toggle("is-fullscreen", on);
+      fsBtnEl.classList.toggle("active", on);
+      fsBtnEl.textContent = on ? "✕ Exit fullscreen" : "⤢ Fullscreen";
+      document.body.style.overflow = on ? "hidden" : "";
+      if (state.graph.hasInitialized) {
+        requestAnimationFrame(() => {
+          if (state.graph.viewMode === "fit") setGraphFitMode();
+          else if (state.graph.viewMode === "readable") setGraphReadableMode(false);
+        });
+      }
+    }
+    fsBtnEl.addEventListener("click", () => {
+      setGraphFullscreen(!graphPanelEl.classList.contains("is-fullscreen"));
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.tab === "graph" && state.graph.hasInitialized) {
+        if (state.graph.viewMode === "readable") setGraphReadableMode(false);
+        else if (state.graph.viewMode === "fit") setGraphFitMode();
+      }
+    });
+
+    // Interactive Navigation Dock actions
+    document.getElementById("gdock-back").addEventListener("click", () => {
+      const prev = state.graph.walkHistory.pop();
+      if (prev) jumpToGraphNode(prev, false);
+    });
+    document.getElementById("gdock-center").addEventListener("click", () => {
+      if (state.graph.selectedId) scrollToGraphNode(state.graph.selectedId, true);
+    });
+    document.getElementById("gdock-inspect").addEventListener("click", () => {
+      if (state.graph.selectedId) openInspector(state.graph.selectedId, true);
+    });
+    document.getElementById("gdock-isolate").addEventListener("click", () => {
+      if (state.graph.selectedId) {
+        state.graph.isolatedId = state.graph.selectedId;
+        renderGraph(evaluateThreshold(), true);
+      }
+    });
+    document.getElementById("gdock-clear").addEventListener("click", () => {
+      state.graph.selectedId = null;
+      state.graph.hoveredId = null;
+      applyGraphHighlight();
+      updateGraphDock();
+    });
+
+    document.getElementById("cite-search").addEventListener("input", (e) => {
+      state.cite.search = e.target.value;
+      renderCitations(evaluateThreshold());
+    });
+    document.getElementById("cite-maturity").addEventListener("change", (e) => {
+      state.cite.maturity = e.target.value;
+      renderCitations(evaluateThreshold());
+    });
+    document.getElementById("cite-checked").addEventListener("change", (e) => {
+      state.cite.checked = e.target.value;
+      renderCitations(evaluateThreshold());
+    });
+    document.getElementById("cite-in-proofs").addEventListener("change", (e) => {
+      state.cite.inProofsOnly = e.target.checked;
+      renderCitations(evaluateThreshold());
+    });
+
+    document.getElementById("drawer-close").addEventListener("click", closeInspector);
+    document.getElementById("drawer-backdrop").addEventListener("click", closeInspector);
+    document.getElementById("drawer-back").addEventListener("click", () => {
+      const prev = state.drawerHistory.pop();
+      if (prev) openInspector(prev, false);
+    });
+    document.getElementById("drawer-show-graph").addEventListener("click", () => {
+      if (!state.currentNodeId) return;
+      const nid = state.currentNodeId;
+      closeInspector();
+      state.graph.isolatedId = nid;
+      state.graph.selectedId = nid;
+      switchTab("graph");
+      renderGraph(evaluateThreshold(), true);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const drawerEl = document.getElementById("drawer");
+        if (drawerEl && drawerEl.classList.contains("open")) {
+          closeInspector();
+        } else if (graphPanelEl.classList.contains("is-fullscreen")) {
+          setGraphFullscreen(false);
+        }
+      } else if (
+        (e.key === "f" || e.key === "F") &&
+        !e.metaKey && !e.ctrlKey && !e.altKey &&
+        state.tab === "graph" &&
+        !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement && document.activeElement.tagName) || "")
+      ) {
+        e.preventDefault();
+        setGraphFullscreen(!graphPanelEl.classList.contains("is-fullscreen"));
+      }
+    });
+  }
+
+  populateSectionSelect();
+  populateBucketSelect();
+  bindEvents();
+  renderAll();
+  window.addEventListener("load", () => {
+    typesetMath(document.body);
+  });
+})();
+</script>
+</body>
+</html>
